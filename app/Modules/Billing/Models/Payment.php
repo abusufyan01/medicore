@@ -50,6 +50,7 @@ class Payment extends Model
         'idempotency_key',
         'type',
         'amount',
+        'gateway',
         'method',
         'reference',
         'status',

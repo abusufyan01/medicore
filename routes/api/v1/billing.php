@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use App\Modules\Billing\Http\Controllers\InvoiceController;
+use App\Modules\Billing\Http\Controllers\OnlinePaymentController;
 use App\Modules\Billing\Http\Controllers\PaymentController;
+use App\Modules\Billing\Http\Controllers\PaymentWebhookController;
 use App\Modules\Billing\Http\Controllers\RefundController;
 use App\Modules\Billing\Http\Controllers\ServiceController;
 use Illuminate\Support\Facades\Route;
@@ -73,6 +75,14 @@ Route::middleware('auth:sanctum')->group(function (): void {
         Route::post('/{payment}/approve-refund', [RefundController::class, 'approve'])
             ->middleware('permission:payments.approve_refund')
             ->name('v1.payments.approve-refund');
+
+        Route::post('/online/initiate', [OnlinePaymentController::class, 'initiate'])
+            ->middleware('permission:invoices.view')
+            ->name('v1.payments.online.initiate');
     });
 
 });
+
+// Public webhook endpoint (verified via HMAC signature, outside auth:sanctum)
+Route::post('/webhooks/payments/{gateway}', [PaymentWebhookController::class, 'handle'])
+    ->name('v1.webhooks.payments.handle');

@@ -17,6 +17,7 @@ it('enforces auth:sanctum and permission middleware on every protected v1 route'
         'api/v1/auth/login',
         'api/v1/auth/forgot-password',
         'api/v1/auth/reset-password',
+        'api/v1/webhooks/payments/{gateway}',
         'api/v1/auth/register',
         'api/v1/auth/verify-email/{id}/{hash}',
         'api/v1/auth/resend-verification',

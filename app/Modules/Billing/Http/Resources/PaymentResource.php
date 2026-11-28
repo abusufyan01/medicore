@@ -27,6 +27,7 @@ class PaymentResource extends JsonResource
             'approved_by' => $this->approved_by,
             'type' => $this->type,
             'amount' => $this->amount,
+            'gateway' => $this->gateway,
             'method' => $this->method,
             'reference' => $this->reference,
             'status' => $this->status,
