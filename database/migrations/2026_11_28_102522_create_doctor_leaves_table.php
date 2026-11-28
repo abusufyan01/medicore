@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('doctor_leaves', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('doctor_id')->constrained('doctors')->cascadeOnDelete();
+            $table->date('start_date');
+            $table->date('end_date');
+            $table->time('start_time')->nullable(); // null = full-day leave
+            $table->time('end_time')->nullable();
+            $table->string('reason', 255)->nullable();
+            $table->timestamps();
+
+            $table->index(['doctor_id', 'start_date', 'end_date'], 'doctor_leaves_doc_date_range_idx');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('doctor_leaves');
+    }
+};

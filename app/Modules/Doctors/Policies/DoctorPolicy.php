@@ -38,4 +38,17 @@ class DoctorPolicy extends BasePolicy
     {
         return $this->isAdmin($user) && $this->allows($user, 'doctors.deactivate');
     }
+
+    public function manageSchedule(User $user, Doctor $doctor): bool
+    {
+        if (! $this->allows($user, 'doctors.update')) {
+            return false;
+        }
+
+        if ($this->isAdmin($user)) {
+            return true;
+        }
+
+        return $this->owns($user, $doctor);
+    }
 }

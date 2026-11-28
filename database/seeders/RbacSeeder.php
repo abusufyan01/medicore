@@ -75,7 +75,7 @@ class RbacSeeder extends Seeder
                 'label' => 'Doctor',
                 'permissions' => [
                     'patients.view', 'patients.search',
-                    'doctors.view', 'schedules.view', 'schedules.manage',
+                    'doctors.view', 'doctors.update', 'schedules.view', 'schedules.manage',
                     'appointments.view', 'appointments.cancel',
                     'consultations.view', 'consultations.create', 'consultations.update', 'consultations.complete',
                     'prescriptions.view', 'prescriptions.create', 'prescriptions.cancel',

@@ -8,6 +8,7 @@ use App\Modules\Auth\Models\User;
 use App\Shared\Audit\Auditable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
@@ -79,5 +80,25 @@ class Doctor extends Model
     public function specialization(): BelongsTo
     {
         return $this->belongsTo(Specialization::class);
+    }
+
+    /**
+     * @return HasMany<DoctorSchedule, $this>
+     */
+    public function schedules(): HasMany
+    {
+        return $this->hasMany(DoctorSchedule::class)
+            ->orderBy('day_of_week')
+            ->orderBy('start_time');
+    }
+
+    /**
+     * @return HasMany<DoctorLeave, $this>
+     */
+    public function leaves(): HasMany
+    {
+        return $this->hasMany(DoctorLeave::class)
+            ->orderBy('start_date')
+            ->orderBy('start_time');
     }
 }

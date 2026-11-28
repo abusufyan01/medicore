@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Modules\Doctors\Http\Controllers\DepartmentController;
 use App\Modules\Doctors\Http\Controllers\DoctorController;
+use App\Modules\Doctors\Http\Controllers\DoctorScheduleController;
 use App\Modules\Doctors\Http\Controllers\SpecializationController;
 use Illuminate\Support\Facades\Route;
 
@@ -71,5 +72,25 @@ Route::middleware('auth:sanctum')->group(function (): void {
         Route::patch('/{doctor}/status', [DoctorController::class, 'updateStatus'])
             ->middleware('permission:doctors.deactivate')
             ->name('v1.doctors.status');
+
+        Route::get('/{doctor}/schedules', [DoctorScheduleController::class, 'indexSchedules'])
+            ->middleware('permission:doctors.view')
+            ->name('v1.doctors.schedules.index');
+
+        Route::put('/{doctor}/schedules', [DoctorScheduleController::class, 'replaceSchedules'])
+            ->middleware('permission:doctors.update')
+            ->name('v1.doctors.schedules.replace');
+
+        Route::get('/{doctor}/leaves', [DoctorScheduleController::class, 'indexLeaves'])
+            ->middleware('permission:doctors.view')
+            ->name('v1.doctors.leaves.index');
+
+        Route::post('/{doctor}/leaves', [DoctorScheduleController::class, 'storeLeave'])
+            ->middleware('permission:doctors.update')
+            ->name('v1.doctors.leaves.store');
+
+        Route::delete('/{doctor}/leaves/{leave}', [DoctorScheduleController::class, 'destroyLeave'])
+            ->middleware('permission:doctors.update')
+            ->name('v1.doctors.leaves.destroy');
     });
 });

@@ -139,7 +139,7 @@ it('requires guardian_name and guardian_phone for patients under 18', function (
     $minorDob = now()->subYears(10)->format('Y-m-d');
 
     // Missing guardian fields -> 422
-    $this->actingAs($receptionist)
+    $missingGuardianResponse = $this->actingAs($receptionist)
         ->postJson('/api/v1/patients', [
             'name' => 'Hina Tariq',
             'phone' => '03004443322',
@@ -147,8 +147,10 @@ it('requires guardian_name and guardian_phone for patients under 18', function (
             'gender' => 'female',
         ])
         ->assertUnprocessable()
-        ->assertJsonPath('error.code', 'VALIDATION_FAILED')
-        ->assertJsonValidationErrors(['guardian_name', 'guardian_phone']);
+        ->assertJsonPath('error.code', 'VALIDATION_FAILED');
+
+    expect($missingGuardianResponse->json('error.fields'))
+        ->toHaveKeys(['guardian_name', 'guardian_phone']);
 
     // With guardian fields -> 201
     $this->actingAs($receptionist)

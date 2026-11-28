@@ -38,6 +38,7 @@ class StorePatientRequest extends FormRequest
             'allergies' => ['nullable', 'string', 'max:2000'],
             'chronic_conditions' => ['nullable', 'string', 'max:2000'],
             'notes' => ['nullable', 'string', 'max:2000'],
+            'confirm_duplicate' => ['sometimes', 'boolean'],
         ];
     }
 

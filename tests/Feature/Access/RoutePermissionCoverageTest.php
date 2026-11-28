@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Modules\Access\Models\Role;
 use App\Modules\Auth\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -58,12 +59,19 @@ it('enforces auth:sanctum and permission middleware on every protected v1 route'
 it('enforces the role matrix across guest and all five system roles', function () {
     $this->seed(DatabaseSeeder::class);
 
+    $createUserWithRole = function (string $roleName): User {
+        $user = User::factory()->create();
+        $user->roles()->attach(Role::where('name', $roleName)->firstOrFail());
+
+        return $user;
+    };
+
     $roles = ['admin', 'receptionist', 'doctor', 'accountant', 'patient'];
     $usersByRole = [];
     foreach ($roles as $roleName) {
         $usersByRole[$roleName] = $roleName === 'admin'
             ? User::where('email', config('hms.admin_email'))->firstOrFail()
-            : createUserWithRole($roleName);
+            : $createUserWithRole($roleName);
     }
 
     $matrix = [
