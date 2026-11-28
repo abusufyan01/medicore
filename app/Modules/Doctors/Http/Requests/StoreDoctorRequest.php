@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Modules\Doctors\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
+use App\Modules\Doctors\Models\Specialization;
 
 class StoreDoctorRequest extends FormRequest
 {
@@ -32,4 +34,30 @@ class StoreDoctorRequest extends FormRequest
             'bio' => ['nullable', 'string', 'max:2000'],
         ];
     }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator): void {
+            $deptId = (int) $this->input('department_id', 0);
+            $specId = (int) $this->input('specialization_id', 0);
+
+            if ($deptId <= 0 || $specId <= 0) {
+                return;
+            }
+
+            /** @var Specialization|null $specialization */
+            $specialization = Specialization::find($specId);
+
+            if ($specialization !== null
+                && $specialization->department_id !== null
+                && $specialization->department_id !== $deptId
+            ) {
+                $validator->errors()->add(
+                    'specialization_id',
+                    'The selected specialization does not belong to the chosen department.'
+                );
+            }
+        });
+    }
+    
 }

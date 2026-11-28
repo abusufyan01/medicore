@@ -15,6 +15,9 @@ tags:
   - name: Settings
   - name: Audit Logs
   - name: Patients
+  - name: Departments
+  - name: Specializations
+  - name: Doctors
 
 components:
   securitySchemes:  
@@ -143,6 +146,157 @@ components:
               type: array
               items:
                 type: string
+    
+    Department:
+      type: object
+      required: [id, code, name, is_active]
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+          example: CARD
+        name:
+          type: string
+          example: Cardiology
+        description:
+          type: string
+          nullable: true
+        is_active:
+          type: boolean
+        specializations_count:
+          type: integer
+          nullable: true
+
+    Specialization:
+      type: object
+      required: [id, name, is_active]
+      properties:
+        id:
+          type: integer
+        department_id:
+          type: integer
+          nullable: true
+        name:
+          type: string
+          example: Clinical Cardiology
+        description:
+          type: string
+          nullable: true
+        is_active:
+          type: boolean
+
+    Doctor:
+      type: object
+      required: [id, user_id, name, email, phone, department_id, specialization_id, license_number, consultation_fee, slot_duration_minutes, is_active]
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+        department_id:
+          type: integer
+        specialization_id:
+          type: integer
+        license_number:
+          type: string
+          example: PMDC-88412-P
+        qualification:
+          type: string
+          nullable: true
+        experience_years:
+          type: integer
+        consultation_fee:
+          type: string
+          example: '2000.00'
+        slot_duration_minutes:
+          type: integer
+          example: 15
+        bio:
+          type: string
+          nullable: true
+        is_active:
+          type: boolean
+
+    DoctorSchedule:
+      type: object
+      required: [id, doctor_id, day_of_week, day_name, start_time, end_time, is_active]
+      properties:
+        id:
+          type: integer
+        doctor_id:
+          type: integer
+        day_of_week:
+          type: integer
+          minimum: 0
+          maximum: 6
+        day_name:
+          type: string
+          example: Monday
+        start_time:
+          type: string
+          example: '09:00'
+        end_time:
+          type: string
+          example: '13:00'
+        slot_duration_minutes:
+          type: integer
+          nullable: true
+        is_active:
+          type: boolean
+
+    DoctorLeave:
+      type: object
+      required: [id, doctor_id, start_date, end_date]
+      properties:
+        id:
+          type: integer
+        doctor_id:
+          type: integer
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        start_time:
+          type: string
+          nullable: true
+          example: '09:30'
+        end_time:
+          type: string
+          nullable: true
+          example: '11:00'
+        reason:
+          type: string
+          nullable: true
+
+    AvailableSlot:
+      type: object
+      required: [start_time, end_time, starts_at, ends_at, duration_minutes]
+      properties:
+        start_time:
+          type: string
+          example: '09:00'
+        end_time:
+          type: string
+          example: '09:15'
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+        duration_minutes:
+          type: integer
+          example: 15
 
     AuditLog:
       type: object
@@ -286,7 +440,495 @@ Patient:
 
 paths:
 
- /patients:
+/departments:
+    get:
+      tags: [Departments]
+      summary: List hospital departments (requires departments.view)
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: is_active
+          in: query
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: Paginated list of departments
+    post:
+      tags: [Departments]
+      summary: Create a department (requires departments.manage)
+      security:
+        - cookieAuth: []
+          csrfHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code, name]
+              properties:
+                code:
+                  type: string
+                name:
+                  type: string
+                description:
+                  type: string
+                  nullable: true
+                is_active:
+                  type: boolean
+      responses:
+        '201':
+          description: Department created
+
+    /departments/{department}:
+    get:
+      tags: [Departments]
+      summary: View a single department (requires departments.view)
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: department
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Department details
+    patch:
+      tags: [Departments]
+      summary: Update a department (requires departments.manage)
+      security:
+        - cookieAuth: []
+          csrfHeader: []
+      parameters:
+        - name: department
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Updated department
+    delete:
+      tags: [Departments]
+      summary: Soft-delete a department (requires departments.manage)
+      security:
+        - cookieAuth: []
+          csrfHeader: []
+      parameters:
+        - name: department
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Department deleted
+
+    /specializations:
+    get:
+      tags: [Specializations]
+      summary: List medical specializations (requires specializations.view)
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: department_id
+          in: query
+          schema:
+            type: integer
+        - name: is_active
+          in: query
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: Paginated list of specializations
+    post:
+      tags: [Specializations]
+      summary: Create a specialization (requires specializations.manage)
+      security:
+        - cookieAuth: []
+          csrfHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                department_id:
+                  type: integer
+                  nullable: true
+                name:
+                  type: string
+                description:
+                  type: string
+                  nullable: true
+                is_active:
+                  type: boolean
+      responses:
+        '201':
+          description: Specialization created
+
+    /specializations/{specialization}:
+    get:
+      tags: [Specializations]
+      summary: View a single specialization (requires specializations.view)
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: specialization
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Specialization details
+    patch:
+      tags: [Specializations]
+      summary: Update a specialization (requires specializations.manage)
+      security:
+        - cookieAuth: []
+          csrfHeader: []
+      parameters:
+        - name: specialization
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Updated specialization
+    delete:
+      tags: [Specializations]
+      summary: Soft-delete a specialization (requires specializations.manage)
+      security:
+        - cookieAuth: []
+          csrfHeader: []
+      parameters:
+        - name: specialization
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Specialization deleted
+
+    /doctors:
+    get:
+      tags: [Doctors]
+      summary: List and filter doctors (requires doctors.view)
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: specialization_id
+          in: query
+          schema:
+            type: integer
+        - name: department_id
+          in: query
+          schema:
+            type: integer
+        - name: is_active
+          in: query
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: Paginated list of doctors
+    post:
+      tags: [Doctors]
+      summary: Atomically create user account, doctor role, and doctor profile (Admin only)
+      security:
+        - cookieAuth: []
+          csrfHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, phone, department_id, specialization_id, license_number, consultation_fee, slot_duration_minutes]
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                phone:
+                  type: string
+                department_id:
+                  type: integer
+                specialization_id:
+                  type: integer
+                license_number:
+                  type: string
+                qualification:
+                  type: string
+                  nullable: true
+                experience_years:
+                  type: integer
+                consultation_fee:
+                  type: number
+                slot_duration_minutes:
+                  type: integer
+                bio:
+                  type: string
+                  nullable: true
+      responses:
+        '201':
+          description: Doctor account and profile created
+        '403':
+          description: Only Admin can create doctors
+
+    /doctors/{doctor}:
+    get:
+      tags: [Doctors]
+      summary: View a single doctor profile (requires doctors.view)
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: doctor
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Doctor profile
+    patch:
+      tags: [Doctors]
+      summary: Update a doctor profile (requires doctors.update)
+      security:
+        - cookieAuth: []
+          csrfHeader: []
+      parameters:
+        - name: doctor
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Updated doctor profile
+
+    /doctors/{doctor}/status:
+    patch:
+      tags: [Doctors]
+      summary: Activate or deactivate a doctor profile and linked user account (Admin only)
+      security:
+        - cookieAuth: []
+          csrfHeader: []
+      parameters:
+        - name: doctor
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [is_active]
+              properties:
+                is_active:
+                  type: boolean
+      responses:
+        '200':
+          description: Doctor status updated
+
+    /doctors/{doctor}/schedules:
+    get:
+      tags: [Doctors]
+      summary: Get weekly recurring schedule blocks for a doctor (requires doctors.view)
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: doctor
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Weekly schedule blocks
+    put:
+      tags: [Doctors]
+      summary: Replace weekly recurring schedule blocks (Doctor own or Admin any)
+      security:
+        - cookieAuth: []
+          csrfHeader: []
+      parameters:
+        - name: doctor
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [schedules]
+              properties:
+                schedules:
+                  type: array
+                  items:
+                    type: object
+                    required: [day_of_week, start_time, end_time]
+                    properties:
+                      day_of_week:
+                        type: integer
+                        minimum: 0
+                        maximum: 6
+                      start_time:
+                        type: string
+                        example: '09:00'
+                      end_time:
+                        type: string
+                        example: '13:00'
+                      slot_duration_minutes:
+                        type: integer
+                        nullable: true
+                      is_active:
+                        type: boolean
+      responses:
+        '200':
+          description: Weekly schedule replaced
+        '403':
+          description: Doctor cannot edit another doctor's schedule
+        '422':
+          description: Invalid or overlapping schedule times
+
+    /doctors/{doctor}/leaves:
+    get:
+      tags: [Doctors]
+      summary: List scheduled leave periods for a doctor (requires doctors.view)
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: doctor
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: List of leaves
+    post:
+      tags: [Doctors]
+      summary: Create a doctor leave entry and return affected appointments (Doctor own or Admin any)
+      security:
+        - cookieAuth: []
+          csrfHeader: []
+      parameters:
+        - name: doctor
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [start_date, end_date]
+              properties:
+                start_date:
+                  type: string
+                  format: date
+                end_date:
+                  type: string
+                  format: date
+                start_time:
+                  type: string
+                  nullable: true
+                end_time:
+                  type: string
+                  nullable: true
+                reason:
+                  type: string
+                  nullable: true
+      responses:
+        '201':
+          description: Leave created with affected_appointments list
+
+    /doctors/{doctor}/leaves/{leave}:
+    delete:
+      tags: [Doctors]
+      summary: Remove a doctor leave entry (Doctor own or Admin any)
+      security:
+        - cookieAuth: []
+          csrfHeader: []
+      parameters:
+        - name: doctor
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: leave
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Leave deleted
+
+    /doctors/{doctor}/available-slots:
+    get:
+      tags: [Doctors]
+      summary: Compute bookable appointment slots for a doctor on a given date (BR-APT-02)
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: doctor
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: date
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Available time slots excluding leaves, past times, and booked intervals
+
+    /patients:
     get:
       tags: [Patients]
       summary: List and search patients scoped by caller role (requires patients.view)
