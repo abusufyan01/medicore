@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Modules\Doctors\Http\Controllers;
 
+use App\Modules\Doctors\Http\Requests\GetAvailableSlotsRequest;
 use App\Modules\Doctors\Http\Requests\ReplaceDoctorSchedulesRequest;
 use App\Modules\Doctors\Http\Requests\StoreDoctorLeaveRequest;
 use App\Modules\Doctors\Http\Resources\DoctorLeaveResource;
 use App\Modules\Doctors\Http\Resources\DoctorScheduleResource;
 use App\Modules\Doctors\Models\Doctor;
 use App\Modules\Doctors\Models\DoctorLeave;
+use App\Modules\Doctors\Services\AvailableSlotService;
 use App\Modules\Doctors\Services\DoctorScheduleService;
 use App\Shared\Support\Http\ApiResponse;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -23,6 +25,7 @@ class DoctorScheduleController
 
     public function __construct(
         private readonly DoctorScheduleService $scheduleService,
+        private readonly AvailableSlotService $slotService,
     ) {}
 
     public function indexSchedules(Doctor $doctor): JsonResponse
@@ -80,5 +83,22 @@ class DoctorScheduleController
         $this->scheduleService->deleteLeave($doctor, $leave);
 
         return ApiResponse::noContent();
+    }
+
+    public function availableSlots(GetAvailableSlotsRequest $request, Doctor $doctor): JsonResponse
+    {
+        $this->authorize('view', $doctor);
+
+        /** @var string $date */
+        $date = $request->validated('date');
+
+        $slots = $this->slotService->forDate($doctor, $date);
+
+        return ApiResponse::success([
+            'doctor_id' => $doctor->id,
+            'date' => $date,
+            'slot_duration_minutes' => $doctor->slot_duration_minutes,
+            'slots' => $slots,
+        ]);
     }
 }

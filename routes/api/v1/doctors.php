@@ -92,5 +92,9 @@ Route::middleware('auth:sanctum')->group(function (): void {
         Route::delete('/{doctor}/leaves/{leave}', [DoctorScheduleController::class, 'destroyLeave'])
             ->middleware('permission:doctors.update')
             ->name('v1.doctors.leaves.destroy');
+
+        Route::get('/{doctor}/available-slots', [DoctorScheduleController::class, 'availableSlots'])
+            ->middleware('permission:doctors.view')
+            ->name('v1.doctors.available-slots');
     });
 });
