@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Doctors\Http\Requests;
 
+use App\Modules\Doctors\Models\Specialization;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
-use App\Modules\Doctors\Models\Specialization;
 
 class StoreDoctorRequest extends FormRequest
 {
@@ -59,5 +59,4 @@ class StoreDoctorRequest extends FormRequest
             }
         });
     }
-    
 }

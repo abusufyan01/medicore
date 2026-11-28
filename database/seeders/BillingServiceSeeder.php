@@ -1,0 +1,107 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Database\Seeders;
+
+use App\Modules\Access\Models\Permission;
+use App\Modules\Access\Models\Role;
+use App\Modules\Billing\Models\Service;
+use Illuminate\Database\Seeder;
+
+class BillingServiceSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $viewServices = Permission::firstOrCreate(['name' => 'services.view'], ['group' => 'billing']);
+        $manageServices = Permission::firstOrCreate(['name' => 'services.manage'], ['group' => 'billing']);
+
+        // All roles can read; only Admin and Accountant can manage
+        foreach (['admin', 'receptionist', 'doctor', 'accountant', 'patient'] as $roleName) {
+            $role = Role::where('name', $roleName)->first();
+            if ($role !== null) {
+                $role->permissions()->syncWithoutDetaching([$viewServices->id]);
+            }
+        }
+
+        foreach (['admin', 'accountant'] as $managerRoleName) {
+            $role = Role::where('name', $managerRoleName)->first();
+            if ($role !== null) {
+                $role->permissions()->syncWithoutDetaching([$manageServices->id]);
+            }
+        }
+
+        $starterServices = [
+            [
+                'code' => 'CONS-GEN',
+                'name' => 'General Outpatient Consultation',
+                'category' => 'consultation',
+                'price' => '1500.00',
+                'tax_rate' => '0.00',
+                'description' => 'Standard outpatient physician consultation visit',
+            ],
+            [
+                'code' => 'CONS-SPEC',
+                'name' => 'Specialist Outpatient Consultation',
+                'category' => 'consultation',
+                'price' => '2500.00',
+                'tax_rate' => '0.00',
+                'description' => 'Specialist or senior consultant outpatient visit',
+            ],
+            [
+                'code' => 'CONS-FU',
+                'name' => 'Follow-Up Consultation',
+                'category' => 'consultation',
+                'price' => '800.00',
+                'tax_rate' => '0.00',
+                'description' => 'Follow-up consultation within 7 days of initial visit',
+            ],
+            [
+                'code' => 'BED-WARD',
+                'name' => 'General Ward Bed (Per Day)',
+                'category' => 'bed',
+                'price' => '3000.00',
+                'tax_rate' => '0.00',
+                'description' => 'Daily shared ward bed and routine nursing care charge',
+            ],
+            [
+                'code' => 'BED-SEMI',
+                'name' => 'Semi-Private Room Bed (Per Day)',
+                'category' => 'bed',
+                'price' => '6000.00',
+                'tax_rate' => '0.00',
+                'description' => 'Daily semi-private room accommodation and nursing care',
+            ],
+            [
+                'code' => 'BED-PRIV',
+                'name' => 'Private Room Bed (Per Day)',
+                'category' => 'bed',
+                'price' => '10000.00',
+                'tax_rate' => '0.00',
+                'description' => 'Daily single private room accommodation',
+            ],
+            [
+                'code' => 'BED-ICU',
+                'name' => 'ICU Bed & Monitoring (Per Day)',
+                'category' => 'bed',
+                'price' => '18000.00',
+                'tax_rate' => '0.00',
+                'description' => 'Daily Intensive Care Unit bed with continuous vital monitoring',
+            ],
+        ];
+
+        foreach ($starterServices as $item) {
+            Service::firstOrCreate(
+                ['code' => $item['code']],
+                [
+                    'name' => $item['name'],
+                    'category' => $item['category'],
+                    'price' => $item['price'],
+                    'tax_rate' => $item['tax_rate'],
+                    'description' => $item['description'],
+                    'is_active' => true,
+                ]
+            );
+        }
+    }
+}

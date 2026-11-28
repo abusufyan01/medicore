@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Modules\Doctors\Http\Requests;
 
 use App\Modules\Doctors\Models\Doctor;
-use Illuminate\Foundation\Http\FormRequest;
 use App\Modules\Doctors\Models\Specialization;
-use Illuminate\Validation\Validator;
+use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class UpdateDoctorRequest extends FormRequest
 {
@@ -74,5 +74,4 @@ class UpdateDoctorRequest extends FormRequest
             }
         });
     }
-    
 }

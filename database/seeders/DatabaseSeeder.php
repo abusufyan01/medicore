@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
             RbacSeeder::class,
             SystemDefaultsSeeder::class,
             DepartmentSpecializationSeeder::class,
+            BillingServiceSeeder::class,
         ]);
     }
 }
