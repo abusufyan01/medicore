@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Modules\Billing\Http\Controllers\InvoiceController;
 use App\Modules\Billing\Http\Controllers\PaymentController;
+use App\Modules\Billing\Http\Controllers\RefundController;
 use App\Modules\Billing\Http\Controllers\ServiceController;
 use Illuminate\Support\Facades\Route;
 
@@ -62,6 +63,16 @@ Route::middleware('auth:sanctum')->group(function (): void {
         Route::post('/{invoice}/payments', [PaymentController::class, 'store'])
             ->middleware('permission:payments.create')
             ->name('v1.invoices.payments.store');
+    });
+
+    Route::prefix('payments')->group(function (): void {
+        Route::post('/{payment}/refund', [RefundController::class, 'store'])
+            ->middleware('permission:payments.refund')
+            ->name('v1.payments.refund');
+
+        Route::post('/{payment}/approve-refund', [RefundController::class, 'approve'])
+            ->middleware('permission:payments.approve_refund')
+            ->name('v1.payments.approve-refund');
     });
 
 });

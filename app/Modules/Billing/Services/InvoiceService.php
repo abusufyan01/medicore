@@ -7,6 +7,7 @@ namespace App\Modules\Billing\Services;
 use App\Modules\Auth\Models\User;
 use App\Modules\Billing\Models\Invoice;
 use App\Modules\Billing\Models\Service;
+use App\Modules\Settings\Services\SettingsService;
 use App\Shared\Exceptions\DomainException;
 use App\Shared\Exceptions\ErrorCode;
 use App\Shared\Sequences\SequenceGenerator;
@@ -19,6 +20,7 @@ class InvoiceService
     public function __construct(
         private readonly InvoiceCalculator $calculator,
         private readonly SequenceGenerator $sequenceGenerator,
+        private readonly SettingsService $settingsService,
     ) {}
 
     /**
@@ -77,6 +79,8 @@ class InvoiceService
             $invoiceDiscount = (float) ($data['discount_amount'] ?? 0.0);
             $computed = $this->calculator->calculate($hydratedItems, $invoiceDiscount);
 
+            $this->enforceDiscountLimit((float) $computed['discount_amount'], $actor);
+
             $issueNow = filter_var($data['issue_immediately'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
             $invoice = Invoice::create([
@@ -112,9 +116,9 @@ class InvoiceService
      *   items?: list<array{service_id?: int|null, description?: string, quantity: int, unit_price?: float|int|string, discount_amount?: float|int|string, tax_rate?: float|int|string}>
      * }  $data
      */
-    public function updateDraft(Invoice $invoice, array $data): Invoice
+    public function updateDraft(Invoice $invoice, array $data, User $actor): Invoice
     {
-        return DB::transaction(function () use ($invoice, $data): Invoice {
+        return DB::transaction(function () use ($invoice, $data, $actor): Invoice {
             /** @var Invoice $locked */
             $locked = Invoice::whereKey($invoice->id)->lockForUpdate()->firstOrFail();
 
@@ -136,6 +140,7 @@ class InvoiceService
                     : 0.0;
 
                 $computed = $this->calculator->calculate($hydratedItems, $invoiceDiscount);
+                $this->enforceDiscountLimit((float) $computed['discount_amount'], $actor);
 
                 $locked->items()->delete();
                 foreach ($computed['items'] as $line) {
@@ -158,6 +163,8 @@ class InvoiceService
                 ])->all();
 
                 $computed = $this->calculator->calculate($existing, (float) $data['discount_amount']);
+                $this->enforceDiscountLimit((float) $computed['discount_amount'], $actor);
+
                 $locked->discount_amount = $computed['discount_amount'];
                 $locked->tax_amount = $computed['tax_amount'];
                 $locked->total = $computed['total'];
@@ -226,6 +233,22 @@ class InvoiceService
         });
     }
 
+    private function enforceDiscountLimit(float $discountAmount, User $actor): void
+    {
+        if ($actor->hasRole('admin')) {
+            return;
+        }
+
+        $limit = $this->settingsService->getFloat('billing.discount_approval_limit', 1000.0);
+
+        if ($discountAmount > $limit) {
+            throw new DomainException(
+                ErrorCode::Forbidden,
+                "Discount amount ({$discountAmount}) exceeds the staff limit ({$limit}) and requires Administrator approval."
+            );
+        }
+    }
+
     /**
      * Resolve default description, unit_price, and tax_rate from Service catalog when service_id is provided.
      *
@@ -245,7 +268,7 @@ class InvoiceService
 
             $description = isset($item['description']) && trim($item['description']) !== ''
                 ? trim($item['description'])
-                : ($service !== null ? $service->name : 'Medical Service');
+                : ($service->name ?? 'Medical Service');
 
             $unitPrice = $item['unit_price'] ?? ($service !== null ? $service->price : 0.0);
             $taxRate = $item['tax_rate'] ?? ($service !== null ? $service->tax_rate : 0.0);

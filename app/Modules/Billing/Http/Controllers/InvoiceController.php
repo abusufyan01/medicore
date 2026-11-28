@@ -63,10 +63,13 @@ class InvoiceController
     {
         $this->authorize('update', $invoice);
 
+        /** @var User $actor */
+        $actor = $request->user();
+
         /** @var array{discount_amount?: float|int|string, notes?: string|null, items?: list<array{service_id?: int|null, description?: string, quantity: int, unit_price?: float|int|string, discount_amount?: float|int|string, tax_rate?: float|int|string}>} $validated */
         $validated = $request->validated();
 
-        $updated = $this->invoiceService->updateDraft($invoice, $validated);
+        $updated = $this->invoiceService->updateDraft($invoice, $validated, $actor);
 
         return ApiResponse::success(new InvoiceResource($updated));
     }

@@ -43,6 +43,8 @@ class SystemDefaultsSeeder extends Seeder
             ['key' => 'appointments.slot_duration_minutes', 'value' => '15', 'type' => 'int', 'group' => 'appointments', 'description' => 'Default consultation slot length in minutes'],
             ['key' => 'appointments.cancel_cutoff_hours', 'value' => '2', 'type' => 'int', 'group' => 'appointments', 'description' => 'Minimum hours before appointment start when patient cancellation is allowed'],
             ['key' => 'appointments.max_active_per_patient', 'value' => '3', 'type' => 'int', 'group' => 'appointments', 'description' => 'Maximum concurrent upcoming appointments allowed per patient'],
+            ['key' => 'billing.discount_approval_limit', 'value' => '1000', 'type' => 'float', 'group' => 'billing', 'description' => 'Maximum invoice discount amount staff can apply without Admin approval'],
+            ['key' => 'billing.refund_approval_limit', 'value' => '5000', 'type' => 'float', 'group' => 'billing', 'description' => 'Maximum refund amount staff can issue without Admin approval'],
         ];
 
         foreach ($settings as $item) {

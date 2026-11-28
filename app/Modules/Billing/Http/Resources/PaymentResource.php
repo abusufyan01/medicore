@@ -22,7 +22,9 @@ class PaymentResource extends JsonResource
             'id' => $this->id,
             'payment_number' => $this->payment_number,
             'invoice_id' => $this->invoice_id,
+            'original_payment_id' => $this->original_payment_id,
             'recorded_by' => $this->recorded_by,
+            'approved_by' => $this->approved_by,
             'type' => $this->type,
             'amount' => $this->amount,
             'method' => $this->method,
@@ -30,6 +32,7 @@ class PaymentResource extends JsonResource
             'status' => $this->status,
             'notes' => $this->notes,
             'paid_at' => $this->paid_at->toIso8601String(),
+            'approved_at' => $this->approved_at?->toIso8601String(),
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }

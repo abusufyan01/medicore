@@ -8,6 +8,7 @@ use App\Modules\Auth\Models\User;
 use App\Shared\Audit\Auditable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -36,10 +37,16 @@ class Payment extends Model
 
     public const STATUS_COMPLETED = 'completed';
 
+    public const STATUS_PENDING_APPROVAL = 'pending_approval';
+
+    public const STATUS_REJECTED = 'rejected';
+
     protected $fillable = [
         'payment_number',
         'invoice_id',
+        'original_payment_id',
         'recorded_by',
+        'approved_by',
         'idempotency_key',
         'type',
         'amount',
@@ -48,17 +55,21 @@ class Payment extends Model
         'status',
         'notes',
         'paid_at',
+        'approved_at',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'invoice_id' => 'integer',
-            'recorded_by' => 'integer',
-            'amount' => 'decimal:2',
-            'paid_at' => 'datetime',
-        ];
-    }
+    /**
+     * @var array<string, string>
+     */
+    protected $casts = [
+        'invoice_id' => 'integer',
+        'original_payment_id' => 'integer',
+        'recorded_by' => 'integer',
+        'approved_by' => 'integer',
+        'amount' => 'decimal:2',
+        'paid_at' => 'datetime',
+        'approved_at' => 'datetime',
+    ];
 
     /**
      * @return BelongsTo<Invoice, $this>
@@ -69,10 +80,26 @@ class Payment extends Model
     }
 
     /**
+     * @return HasMany<Payment, $this>
+     */
+    public function refunds(): HasMany
+    {
+        return $this->hasMany(self::class, 'original_payment_id');
+    }
+
+    /**
      * @return BelongsTo<User, $this>
      */
     public function recorder(): BelongsTo
     {
         return $this->belongsTo(User::class, 'recorded_by');
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function approver(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'approved_by');
     }
 }

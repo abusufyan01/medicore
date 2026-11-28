@@ -131,5 +131,16 @@ class BillingServiceSeeder extends Seeder
             $role = Role::where('name', $cashierRoleName)->first();
             $role?->permissions()->syncWithoutDetaching([$payCreate->id]);
         }
+
+        $payRefund = Permission::firstOrCreate(['name' => 'payments.refund'], ['group' => 'billing']);
+        $payApproveRefund = Permission::firstOrCreate(['name' => 'payments.approve_refund'], ['group' => 'billing']);
+
+        foreach (['admin', 'accountant', 'receptionist'] as $refundRequesterRole) {
+            $role = Role::where('name', $refundRequesterRole)->first();
+            $role?->permissions()->syncWithoutDetaching([$payRefund->id]);
+        }
+
+        $adminRole = Role::where('name', 'admin')->first();
+        $adminRole?->permissions()->syncWithoutDetaching([$payApproveRefund->id]);
     }
 }
