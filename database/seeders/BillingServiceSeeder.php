@@ -124,5 +124,12 @@ class BillingServiceSeeder extends Seeder
 
         $patientRole = Role::where('name', 'patient')->first();
         $patientRole?->permissions()->syncWithoutDetaching([$invView->id]);
+
+        $payCreate = Permission::firstOrCreate(['name' => 'payments.create'], ['group' => 'billing']);
+
+        foreach (['admin', 'accountant', 'receptionist'] as $cashierRoleName) {
+            $role = Role::where('name', $cashierRoleName)->first();
+            $role?->permissions()->syncWithoutDetaching([$payCreate->id]);
+        }
     }
 }

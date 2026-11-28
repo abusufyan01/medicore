@@ -35,7 +35,7 @@ return new class extends Migration
             $table->index(['patient_id', 'status']);
         });
 
-       if (DB::getDriverName() !== 'sqlite') {
+        if (DB::getDriverName() !== 'sqlite') {
             DB::statement('ALTER TABLE invoices ADD CONSTRAINT chk_invoices_paid_bounds CHECK (paid_amount >= 0 AND paid_amount <= total)');
         }
     }

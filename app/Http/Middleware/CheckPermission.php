@@ -8,6 +8,7 @@ use App\Modules\Auth\Models\User;
 use App\Shared\Exceptions\ErrorCode;
 use App\Shared\Support\Http\ApiResponse;
 use Closure;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -19,6 +20,11 @@ final class CheckPermission
 
         if (! $user instanceof User) {
             return ApiResponse::error(ErrorCode::Unauthenticated);
+        }
+
+        $user = $request->user();
+        if ($user === null) {
+            throw new AuthenticationException('Unauthenticated.');
         }
 
         if (! $user->is_active) {

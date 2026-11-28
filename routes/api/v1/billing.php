@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\Billing\Http\Controllers\InvoiceController;
+use App\Modules\Billing\Http\Controllers\PaymentController;
 use App\Modules\Billing\Http\Controllers\ServiceController;
 use Illuminate\Support\Facades\Route;
 
@@ -53,6 +54,14 @@ Route::middleware('auth:sanctum')->group(function (): void {
         Route::post('/{invoice}/cancel', [InvoiceController::class, 'cancel'])
             ->middleware('permission:invoices.cancel')
             ->name('v1.invoices.cancel');
+
+        Route::get('/{invoice}/payments', [PaymentController::class, 'index'])
+            ->middleware('permission:invoices.view')
+            ->name('v1.invoices.payments.index');
+
+        Route::post('/{invoice}/payments', [PaymentController::class, 'store'])
+            ->middleware('permission:payments.create')
+            ->name('v1.invoices.payments.store');
     });
 
 });

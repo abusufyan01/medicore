@@ -63,4 +63,13 @@ class InvoicePolicy extends BasePolicy
 
         return $this->isAdmin($user) || $user->hasRole('accountant');
     }
+
+    public function recordPayment(User $user, Invoice $invoice): bool
+    {
+        if (! $this->allows($user, 'payments.create')) {
+            return false;
+        }
+
+        return $this->isAdmin($user) || $user->hasRole('accountant') || $user->hasRole('receptionist');
+    }
 }
