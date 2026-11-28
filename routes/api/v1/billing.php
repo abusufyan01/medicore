@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Modules\Billing\Http\Controllers\InvoiceController;
 use App\Modules\Billing\Http\Controllers\ServiceController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,4 +28,31 @@ Route::middleware('auth:sanctum')->group(function (): void {
             ->middleware('permission:services.manage')
             ->name('v1.services.destroy');
     });
+
+    Route::prefix('invoices')->group(function (): void {
+        Route::get('/', [InvoiceController::class, 'index'])
+            ->middleware('permission:invoices.view')
+            ->name('v1.invoices.index');
+
+        Route::post('/', [InvoiceController::class, 'store'])
+            ->middleware('permission:invoices.create')
+            ->name('v1.invoices.store');
+
+        Route::get('/{invoice}', [InvoiceController::class, 'show'])
+            ->middleware('permission:invoices.view')
+            ->name('v1.invoices.show');
+
+        Route::patch('/{invoice}', [InvoiceController::class, 'update'])
+            ->middleware('permission:invoices.update')
+            ->name('v1.invoices.update');
+
+        Route::post('/{invoice}/issue', [InvoiceController::class, 'issue'])
+            ->middleware('permission:invoices.issue')
+            ->name('v1.invoices.issue');
+
+        Route::post('/{invoice}/cancel', [InvoiceController::class, 'cancel'])
+            ->middleware('permission:invoices.cancel')
+            ->name('v1.invoices.cancel');
+    });
+
 });

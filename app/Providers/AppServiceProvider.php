@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Modules\Auth\Models\User;
+use App\Modules\Billing\Models\Invoice;
 use App\Modules\Billing\Models\Service;
+use App\Modules\Billing\Policies\InvoicePolicy;
 use App\Modules\Billing\Policies\ServicePolicy;
 use App\Modules\Doctors\Models\Department;
 use App\Modules\Doctors\Models\Doctor;
@@ -80,6 +82,11 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(
             Service::class,
             ServicePolicy::class,
+        );
+
+        Gate::policy(
+            Invoice::class,
+            InvoicePolicy::class,
         );
     }
 }

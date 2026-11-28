@@ -103,5 +103,26 @@ class BillingServiceSeeder extends Seeder
                 ]
             );
         }
+
+        $invView = Permission::firstOrCreate(['name' => 'invoices.view'], ['group' => 'billing']);
+        $invCreate = Permission::firstOrCreate(['name' => 'invoices.create'], ['group' => 'billing']);
+        $invUpdate = Permission::firstOrCreate(['name' => 'invoices.update'], ['group' => 'billing']);
+        $invIssue = Permission::firstOrCreate(['name' => 'invoices.issue'], ['group' => 'billing']);
+        $invCancel = Permission::firstOrCreate(['name' => 'invoices.cancel'], ['group' => 'billing']);
+
+        foreach (['admin', 'accountant'] as $fullBillingRole) {
+            $role = Role::where('name', $fullBillingRole)->first();
+            $role?->permissions()->syncWithoutDetaching([
+                $invView->id, $invCreate->id, $invUpdate->id, $invIssue->id, $invCancel->id,
+            ]);
+        }
+
+        $receptionistRole = Role::where('name', 'receptionist')->first();
+        $receptionistRole?->permissions()->syncWithoutDetaching([
+            $invView->id, $invCreate->id, $invUpdate->id, $invIssue->id,
+        ]);
+
+        $patientRole = Role::where('name', 'patient')->first();
+        $patientRole?->permissions()->syncWithoutDetaching([$invView->id]);
     }
 }
