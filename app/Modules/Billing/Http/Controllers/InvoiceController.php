@@ -55,6 +55,7 @@ class InvoiceController
     public function show(Invoice $invoice): JsonResponse
     {
         $this->authorize('view', $invoice);
+        $invoice->load(['patient', 'items', 'payments']);
 
         return ApiResponse::success(new InvoiceResource($invoice));
     }

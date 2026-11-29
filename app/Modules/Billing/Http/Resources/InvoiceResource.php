@@ -44,6 +44,10 @@ class InvoiceResource extends JsonResource
             'cancelled_at' => $this->cancelled_at?->toIso8601String(),
             'cancellation_reason' => $this->cancellation_reason,
             'items' => InvoiceItemResource::collection($this->items)->resolve($request),
+            'payments' => $this->whenLoaded(
+                'payments',
+                fn () => PaymentResource::collection($this->payments)->resolve($request)
+            ),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];

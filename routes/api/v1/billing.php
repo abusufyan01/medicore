@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Modules\Billing\Http\Controllers\BillingDashboardController;
 use App\Modules\Billing\Http\Controllers\BillingDocumentController;
 use App\Modules\Billing\Http\Controllers\ExpenseController;
 use App\Modules\Billing\Http\Controllers\InvoiceController;
@@ -120,6 +121,10 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/payments/{payment}/pdf', [BillingDocumentController::class, 'receiptPdf'])
         ->middleware('permission:invoices.view')
         ->name('v1.payments.pdf');
+
+    Route::get('/billing/dashboard', BillingDashboardController::class)
+        ->middleware('permission:expenses.view')
+        ->name('v1.billing.dashboard');
 
 });
 

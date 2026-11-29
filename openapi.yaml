@@ -18,6 +18,11 @@ tags:
   - name: Departments
   - name: Specializations
   - name: Doctors
+  - name: Services
+  - name: Invoices
+  - name: Payments
+  - name: Expenses
+  - name: Billing Dashboard
 
 components:
   securitySchemes:  
@@ -437,8 +442,611 @@ Patient:
               type: integer
             admissions:
               type: integer
+      
+      Service:
+      type: object
+      required: [id, code, name, category, price, tax_rate, is_active]
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+          example: CONS-SPEC
+        name:
+          type: string
+          example: Specialist Outpatient Consultation
+        category:
+          type: string
+          enum: [consultation, bed, laboratory, procedure, other]
+        price:
+          type: string
+          example: '2500.00'
+        tax_rate:
+          type: string
+          example: '0.00'
+        description:
+          type: string
+          nullable: true
+        is_active:
+          type: boolean
+
+      InvoiceItem:
+      type: object
+      required: [id, description, quantity, unit_price, discount_amount, tax_rate, tax_amount, line_total]
+      properties:
+        id:
+          type: integer
+        service_id:
+          type: integer
+          nullable: true
+        description:
+          type: string
+        quantity:
+          type: integer
+        unit_price:
+          type: string
+        discount_amount:
+          type: string
+        tax_rate:
+          type: string
+        tax_amount:
+          type: string
+        line_total:
+          type: string
+
+      Invoice:
+      type: object
+      required: [id, invoice_number, patient_id, status, subtotal, discount_amount, tax_amount, total, paid_amount, balance_due, items]
+      properties:
+        id:
+          type: integer
+        invoice_number:
+          type: string
+          example: INV-2026-000001
+        patient_id:
+          type: integer
+        appointment_id:
+          type: integer
+          nullable: true
+        admission_id:
+          type: integer
+          nullable: true
+        status:
+          type: string
+          enum: [draft, issued, partially_paid, paid, cancelled]
+        subtotal:
+          type: string
+        discount_amount:
+          type: string
+        tax_amount:
+          type: string
+        total:
+          type: string
+        paid_amount:
+          type: string
+        balance_due:
+          type: string
+        notes:
+          type: string
+          nullable: true
+        issued_at:
+          type: string
+          format: date-time
+          nullable: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/InvoiceItem'
+        payments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Payment'
+
+      Payment:
+      type: object
+      required: [id, payment_number, invoice_id, recorded_by, type, amount, method, status, paid_at]
+      properties:
+        id:
+          type: integer
+        payment_number:
+          type: string
+          example: PAY-2026-000001
+        invoice_id:
+          type: integer
+        original_payment_id:
+          type: integer
+          nullable: true
+        recorded_by:
+          type: integer
+        approved_by:
+          type: integer
+          nullable: true
+        type:
+          type: string
+          enum: [payment, refund]
+        amount:
+          type: string
+        method:
+          type: string
+          enum: [cash, card, bank, cheque, online]
+        gateway:
+          type: string
+          nullable: true
+        reference:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [completed, pending_approval, rejected, voided]
+        notes:
+          type: string
+          nullable: true
+        paid_at:
+          type: string
+          format: date-time
+        approved_at:
+          type: string
+          format: date-time
+          nullable: true
+
+      Expense:
+      type: object
+      required: [id, expense_number, category_id, title, amount, expense_date, payment_method, status, has_attachment]
+      properties:
+        id:
+          type: integer
+        expense_number:
+          type: string
+          example: EXP-2026-000001
+        category_id:
+          type: integer
+        title:
+          type: string
+        vendor_name:
+          type: string
+          nullable: true
+        amount:
+          type: string
+        expense_date:
+          type: string
+          format: date
+        payment_method:
+          type: string
+          enum: [cash, card, bank, cheque]
+        reference:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [recorded, voided]
+        has_attachment:
+          type: boolean
+        void_reason:
+          type: string
+          nullable: true
 
 paths:
+
+/services:
+    get:
+      tags: [Services]
+      summary: List service price catalog (requires services.view)
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: is_active
+          in: query
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: Paginated list of services
+    post:
+      tags: [Services]
+      summary: Create a service catalog item (Admin/Accountant only)
+      security:
+        - cookieAuth: []
+          csrfHeader: []
+      responses:
+        '201':
+          description: Service created
+
+    /services/{service}:
+    get:
+      tags: [Services]
+      summary: View a single service item
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: service
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Service item
+    patch:
+      tags: [Services]
+      summary: Update a service catalog item (Admin/Accountant only)
+      security:
+        - cookieAuth: []
+          csrfHeader: []
+      parameters:
+        - name: service
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Service updated
+    delete:
+      tags: [Services]
+      summary: Soft-delete a service catalog item (Admin/Accountant only)
+      security:
+        - cookieAuth: []
+          csrfHeader: []
+      parameters:
+        - name: service
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Service deleted
+
+    /invoices:
+    get:
+      tags: [Invoices]
+      summary: List invoices (staff see all; patients see own)
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Paginated invoices
+    post:
+      tags: [Invoices]
+      summary: Create a draft (or immediately issued) invoice with line items
+      security:
+        - cookieAuth: []
+          csrfHeader: []
+      responses:
+        '201':
+          description: Invoice created
+
+    /invoices/{invoice}:
+    get:
+      tags: [Invoices]
+      summary: View invoice with items and payments
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: invoice
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Invoice details
+    patch:
+      tags: [Invoices]
+      summary: Edit a draft invoice (locked once issued, returns 409 INVALID_STATE)
+      security:
+        - cookieAuth: []
+          csrfHeader: []
+      parameters:
+        - name: invoice
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Draft invoice updated
+        '409':
+          description: Issued invoices cannot be edited (BR-BIL-03)
+
+    /invoices/{invoice}/issue:
+    post:
+      tags: [Invoices]
+      summary: Issue and lock a draft invoice
+      security:
+        - cookieAuth: []
+          csrfHeader: []
+      parameters:
+        - name: invoice
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Invoice issued
+
+    /invoices/{invoice}/cancel:
+    post:
+      tags: [Invoices]
+      summary: Cancel an unpaid invoice (Admin/Accountant only)
+      security:
+        - cookieAuth: []
+          csrfHeader: []
+      parameters:
+        - name: invoice
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Invoice cancelled
+
+    /invoices/{invoice}/pdf:
+    get:
+      tags: [Invoices]
+      summary: Download branded A4 PDF for an invoice
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: invoice
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: PDF binary stream
+
+    /invoices/{invoice}/payments:
+    get:
+      tags: [Payments]
+      summary: List payments and refunds recorded against an invoice
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: invoice
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Payment ledger entries
+    post:
+      tags: [Payments]
+      summary: Record an idempotent payment against an issued or partially paid invoice
+      security:
+        - cookieAuth: []
+          csrfHeader: []
+      parameters:
+        - name: invoice
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '201':
+          description: Payment recorded
+        '200':
+          description: Duplicate Idempotency-Key replayed without double-charging
+
+    /payments/{payment}/pdf:
+    get:
+      tags: [Payments]
+      summary: Download branded A4 PDF for a payment receipt or refund voucher
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: payment
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: PDF binary stream
+
+    /payments/{payment}/refund:
+    post:
+      tags: [Payments]
+      summary: Issue or request a refund linked to an original completed payment
+      security:
+        - cookieAuth: []
+          csrfHeader: []
+      parameters:
+        - name: payment
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '201':
+          description: Refund completed or queued as pending_approval if above limit
+
+    /payments/{payment}/approve-refund:
+    post:
+      tags: [Payments]
+      summary: Approve a pending high-value refund (Admin only; requester cannot self-approve)
+      security:
+        - cookieAuth: []
+          csrfHeader: []
+      parameters:
+        - name: payment
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Refund approved and applied to invoice balance
+        '403':
+          description: Non-Admin or self-approval blocked
+
+    /payments/online/initiate:
+    post:
+      tags: [Payments]
+      summary: Initiate an online checkout intent for an invoice
+      security:
+        - cookieAuth: []
+          csrfHeader: []
+      responses:
+        '201':
+          description: Checkout URL and intent reference generated
+
+    /webhooks/payments/{gateway}:
+    post:
+      tags: [Payments]
+      summary: Payment gateway webhook receiver (HMAC-SHA256 verified, idempotent per gateway+reference)
+      parameters:
+        - name: gateway
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: X-Webhook-Signature
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Webhook applied or duplicate ignored
+        '401':
+          description: Invalid webhook signature
+
+    /expense-categories:
+    get:
+      tags: [Expenses]
+      summary: List active expense categories (Admin/Accountant only)
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Active expense categories
+
+    /expenses:
+    get:
+      tags: [Expenses]
+      summary: List recorded and voided expenses (Admin/Accountant only)
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Paginated expenses
+    post:
+      tags: [Expenses]
+      summary: Record a hospital expense with optional private receipt file
+      security:
+        - cookieAuth: []
+          csrfHeader: []
+      responses:
+        '201':
+          description: Expense recorded
+
+    /expenses/{expense}:
+    get:
+      tags: [Expenses]
+      summary: View a single expense
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: expense
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Expense details
+    patch:
+      tags: [Expenses]
+      summary: Update an active (non-voided) expense
+      security:
+        - cookieAuth: []
+          csrfHeader: []
+      parameters:
+        - name: expense
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Expense updated
+
+    /expenses/{expense}/void:
+    post:
+      tags: [Expenses]
+      summary: Void an expense with an audit reason (never deleted)
+      security:
+        - cookieAuth: []
+          csrfHeader: []
+      parameters:
+        - name: expense
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Expense voided
+
+    /expenses/{expense}/attachment:
+    get:
+      tags: [Expenses]
+      summary: Download private receipt attachment for an expense
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: expense
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Private file download
+
+    /billing/dashboard:
+    get:
+      tags: [Billing Dashboard]
+      summary: Reconciled financial summary across invoices, payments, refunds, and expenses
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Reconciled financial metrics with zero variance verification
 
 /departments:
     get:
