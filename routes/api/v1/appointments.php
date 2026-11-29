@@ -1,0 +1,22 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Modules\Appointments\Http\Controllers\AppointmentController;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware('auth:sanctum')->group(function (): void {
+    Route::prefix('appointments')->group(function (): void {
+        Route::get('/', [AppointmentController::class, 'index'])
+            ->middleware('permission:appointments.view')
+            ->name('v1.appointments.index');
+
+        Route::post('/', [AppointmentController::class, 'store'])
+            ->middleware('permission:appointments.create')
+            ->name('v1.appointments.store');
+
+        Route::get('/{appointment}', [AppointmentController::class, 'show'])
+            ->middleware('permission:appointments.view')
+            ->name('v1.appointments.show');
+    });
+});

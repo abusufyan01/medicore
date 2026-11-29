@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Modules\Appointments\Models\Appointment;
+use App\Modules\Appointments\Policies\AppointmentPolicy;
 use App\Modules\Auth\Models\User;
 use App\Modules\Billing\Models\Expense;
 use App\Modules\Billing\Models\Invoice;
@@ -94,6 +96,10 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(
             Expense::class,
             ExpensePolicy::class,
+        );
+        Gate::policy(
+            Appointment::class,
+            AppointmentPolicy::class,
         );
     }
 }

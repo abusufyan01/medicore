@@ -40,7 +40,7 @@ enum ErrorCode: string
             self::Forbidden => 403,
             self::NotFound => 404,
             self::MethodNotAllowed => 405,
-            self::SlotTaken,
+            self::SlotTaken => 409,
             self::InvalidState,
             self::DuplicatePatient => 409,
             self::InvoiceLocked,

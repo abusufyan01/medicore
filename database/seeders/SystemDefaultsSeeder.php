@@ -45,6 +45,8 @@ class SystemDefaultsSeeder extends Seeder
             ['key' => 'appointments.max_active_per_patient', 'value' => '3', 'type' => 'int', 'group' => 'appointments', 'description' => 'Maximum concurrent upcoming appointments allowed per patient'],
             ['key' => 'billing.discount_approval_limit', 'value' => '1000', 'type' => 'float', 'group' => 'billing', 'description' => 'Maximum invoice discount amount staff can apply without Admin approval'],
             ['key' => 'billing.refund_approval_limit', 'value' => '5000', 'type' => 'float', 'group' => 'billing', 'description' => 'Maximum refund amount staff can issue without Admin approval'],
+            ['key' => 'appointments.hold_minutes', 'value' => '15', 'type' => 'integer', 'group' => 'appointments', 'description' => 'Minutes to hold an unpaid pending_payment appointment slot'],
+            ['key' => 'appointments.max_pending_holds', 'value' => '2', 'type' => 'integer', 'group' => 'appointments', 'description' => 'Maximum concurrent unpaid pending appointments per patient'],
         ];
 
         foreach ($settings as $item) {
