@@ -6,6 +6,7 @@ namespace Database\Seeders;
 
 use App\Modules\Access\Models\Permission;
 use App\Modules\Access\Models\Role;
+use App\Modules\Billing\Models\ExpenseCategory;
 use App\Modules\Billing\Models\Service;
 use Illuminate\Database\Seeder;
 
@@ -142,5 +143,28 @@ class BillingServiceSeeder extends Seeder
 
         $adminRole = Role::where('name', 'admin')->first();
         $adminRole?->permissions()->syncWithoutDetaching([$payApproveRefund->id]);
+
+        $expView = Permission::firstOrCreate(['name' => 'expenses.view'], ['group' => 'billing']);
+        $expManage = Permission::firstOrCreate(['name' => 'expenses.manage'], ['group' => 'billing']);
+
+        foreach (['admin', 'accountant'] as $financeRoleName) {
+            $role = Role::where('name', $financeRoleName)->first();
+            $role?->permissions()->syncWithoutDetaching([$expView->id, $expManage->id]);
+        }
+
+        $expenseCategories = [
+            ['code' => 'MED-SUP', 'name' => 'Medical & Surgical Supplies', 'description' => 'Consumables, syringes, gloves, and ward supplies'],
+            ['code' => 'UTIL', 'name' => 'Utilities & Telecom', 'description' => 'Electricity, gas, water, generator fuel, and internet'],
+            ['code' => 'EQUIP', 'name' => 'Equipment Maintenance', 'description' => 'Calibration, servicing, and repairs of medical devices'],
+            ['code' => 'ADMIN', 'name' => 'Office & Administration', 'description' => 'Stationery, printing, cleaning, and facility operations'],
+            ['code' => 'OTHER', 'name' => 'Miscellaneous Operational Expense', 'description' => 'Other approved hospital operational expenses'],
+        ];
+
+        foreach ($expenseCategories as $cat) {
+            ExpenseCategory::firstOrCreate(
+                ['code' => $cat['code']],
+                ['name' => $cat['name'], 'description' => $cat['description'], 'is_active' => true]
+            );
+        }
     }
 }

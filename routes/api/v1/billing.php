@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Modules\Billing\Http\Controllers\ExpenseController;
 use App\Modules\Billing\Http\Controllers\InvoiceController;
 use App\Modules\Billing\Http\Controllers\OnlinePaymentController;
 use App\Modules\Billing\Http\Controllers\PaymentController;
@@ -79,6 +80,36 @@ Route::middleware('auth:sanctum')->group(function (): void {
         Route::post('/online/initiate', [OnlinePaymentController::class, 'initiate'])
             ->middleware('permission:invoices.view')
             ->name('v1.payments.online.initiate');
+    });
+
+    Route::get('/expense-categories', [ExpenseController::class, 'categories'])
+        ->middleware('permission:expenses.view')
+        ->name('v1.expense-categories.index');
+
+    Route::prefix('expenses')->group(function (): void {
+        Route::get('/', [ExpenseController::class, 'index'])
+            ->middleware('permission:expenses.view')
+            ->name('v1.expenses.index');
+
+        Route::post('/', [ExpenseController::class, 'store'])
+            ->middleware('permission:expenses.manage')
+            ->name('v1.expenses.store');
+
+        Route::get('/{expense}', [ExpenseController::class, 'show'])
+            ->middleware('permission:expenses.view')
+            ->name('v1.expenses.show');
+
+        Route::patch('/{expense}', [ExpenseController::class, 'update'])
+            ->middleware('permission:expenses.manage')
+            ->name('v1.expenses.update');
+
+        Route::post('/{expense}/void', [ExpenseController::class, 'void'])
+            ->middleware('permission:expenses.manage')
+            ->name('v1.expenses.void');
+
+        Route::get('/{expense}/attachment', [ExpenseController::class, 'downloadAttachment'])
+            ->middleware('permission:expenses.view')
+            ->name('v1.expenses.attachment');
     });
 
 });
