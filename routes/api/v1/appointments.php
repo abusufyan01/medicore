@@ -19,4 +19,12 @@ Route::middleware('auth:sanctum')->group(function (): void {
             ->middleware('permission:appointments.view')
             ->name('v1.appointments.show');
     });
+
+    Route::post('/{appointment}/cancel', [AppointmentController::class, 'cancel'])
+        ->middleware('permission:appointments.view')
+        ->name('v1.appointments.cancel');
+
+    Route::post('/{appointment}/reschedule', [AppointmentController::class, 'reschedule'])
+        ->middleware('permission:appointments.view')
+        ->name('v1.appointments.reschedule');
 });

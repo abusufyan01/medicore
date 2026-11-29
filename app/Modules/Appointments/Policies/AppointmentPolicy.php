@@ -40,4 +40,28 @@ class AppointmentPolicy extends BasePolicy
     {
         return $this->allows($user, 'appointments.create');
     }
+
+    public function cancel(User $user, Appointment $appointment): bool
+    {
+        if ($this->isAdmin($user) || $user->hasRole('receptionist')) {
+            return $this->allows($user, 'appointments.manage');
+        }
+
+        if ($user->hasRole('doctor')) {
+            return $this->allows($user, 'appointments.manage')
+                && $appointment->doctor->user_id === $user->id;
+        }
+
+        if ($user->hasRole('patient')) {
+            return $this->allows($user, 'appointments.create')
+                && $appointment->patient->user_id === $user->id;
+        }
+
+        return false;
+    }
+
+    public function reschedule(User $user, Appointment $appointment): bool
+    {
+        return $this->cancel($user, $appointment);
+    }
 }

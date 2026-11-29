@@ -47,6 +47,12 @@ class SystemDefaultsSeeder extends Seeder
             ['key' => 'billing.refund_approval_limit', 'value' => '5000', 'type' => 'float', 'group' => 'billing', 'description' => 'Maximum refund amount staff can issue without Admin approval'],
             ['key' => 'appointments.hold_minutes', 'value' => '15', 'type' => 'integer', 'group' => 'appointments', 'description' => 'Minutes to hold an unpaid pending_payment appointment slot'],
             ['key' => 'appointments.max_pending_holds', 'value' => '2', 'type' => 'integer', 'group' => 'appointments', 'description' => 'Maximum concurrent unpaid pending appointments per patient'],
+            ['key' => 'appointments.patient_cancel_cutoff_hours', 'value' => '2', 'type' => 'float', 'group' => 'appointments', 'description' => 'Minimum hours before appointment that patients can self-cancel or reschedule'],
+            ['key' => 'appointments.refund_full_hours', 'value' => '24', 'type' => 'float', 'group' => 'appointments', 'description' => 'Hours before appointment required for 100% patient cancellation refund'],
+            ['key' => 'appointments.refund_partial_hours', 'value' => '2', 'type' => 'float', 'group' => 'appointments', 'description' => 'Hours before appointment required for 50% patient cancellation refund'],
+            ['key' => 'appointments.refund_full_percent', 'value' => '100', 'type' => 'integer', 'group' => 'appointments', 'description' => 'Refund percentage at or above full-refund threshold'],
+            ['key' => 'appointments.refund_partial_percent', 'value' => '50', 'type' => 'integer', 'group' => 'appointments', 'description' => 'Refund percentage between partial and full-refund thresholds'],
+            ['key' => 'appointments.hospital_cancel_refund_percent', 'value' => '100', 'type' => 'integer', 'group' => 'appointments', 'description' => 'Refund percentage when cancelled by the hospital'],
         ];
 
         foreach ($settings as $item) {

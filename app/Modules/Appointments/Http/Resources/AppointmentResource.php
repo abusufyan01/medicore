@@ -54,6 +54,7 @@ class AppointmentResource extends JsonResource
             'cancelled_at' => $this->cancelled_at?->toIso8601String(),
             'cancellation_reason' => $this->cancellation_reason,
             'created_at' => $this->created_at?->toIso8601String(),
+            'rescheduled_from_id' => $this->rescheduled_from_id, 'cancelled_by_side' => $this->cancelled_by_side, 'override_reason' => $this->override_reason, 'refund_amount' => $this->refund_amount,
         ];
     }
 }

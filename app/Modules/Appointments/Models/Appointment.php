@@ -23,22 +23,27 @@ use Illuminate\Support\Carbon;
  * @property int|null $department_id
  * @property int|null $invoice_id
  * @property int $booked_by
- * @property Carbon $appointment_date
+ * @property int|null $rescheduled_from_id
+ * @property \Illuminate\Support\Carbon $appointment_date
  * @property string $start_time
  * @property string $end_time
  * @property string $type
  * @property string $status
  * @property bool|null $is_active
  * @property string $consultation_fee_snapshot
- * @property Carbon|null $hold_expires_at
+ * @property \Illuminate\Support\Carbon|null $hold_expires_at
  * @property string|null $reason
  * @property string|null $notes
- * @property Carbon|null $confirmed_at
- * @property Carbon|null $cancelled_at
+ * @property \Illuminate\Support\Carbon|null $confirmed_at
+ * @property int|null $cancelled_by
+ * @property string|null $cancelled_by_side
+ * @property \Illuminate\Support\Carbon|null $cancelled_at
  * @property string|null $cancellation_reason
- * @property Carbon|null $created_at
- * @property Carbon|null $updated_at
- * @property Carbon|null $deleted_at
+ * @property string|null $override_reason
+ * @property string $refund_amount
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
  */
 class Appointment extends Model
 {
@@ -88,6 +93,11 @@ class Appointment extends Model
         'confirmed_at',
         'cancelled_at',
         'cancellation_reason',
+        'rescheduled_from_id',
+        'cancelled_by',
+        'cancelled_by_side',
+        'override_reason',
+        'refund_amount',
     ];
 
     protected function casts(): array
@@ -104,6 +114,9 @@ class Appointment extends Model
             'hold_expires_at' => 'datetime',
             'confirmed_at' => 'datetime',
             'cancelled_at' => 'datetime',
+            'rescheduled_from_id' => 'integer',
+            'cancelled_by' => 'integer',
+            'refund_amount' => 'decimal:2',
         ];
     }
 
@@ -145,5 +158,13 @@ class Appointment extends Model
     public function booker(): BelongsTo
     {
         return $this->belongsTo(User::class, 'booked_by');
+    }
+
+    /**
+     * @return BelongsTo<Appointment, $this>
+     */
+    public function rescheduledFrom(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'rescheduled_from_id');
     }
 }

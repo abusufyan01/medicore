@@ -9,6 +9,9 @@ use App\Modules\Appointments\Http\Resources\AppointmentResource;
 use App\Modules\Appointments\Models\Appointment;
 use App\Modules\Appointments\Services\AppointmentBookingService;
 use App\Modules\Auth\Models\User;
+use App\Modules\Appointments\Http\Requests\CancelAppointmentRequest;
+use App\Modules\Appointments\Http\Requests\RescheduleAppointmentRequest;
+use App\Modules\Appointments\Services\AppointmentLifecycleService;
 use App\Shared\Support\Http\ApiResponse;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -21,6 +24,7 @@ class AppointmentController
 
     public function __construct(
         private readonly AppointmentBookingService $bookingService,
+        private readonly AppointmentLifecycleService $lifecycleService,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -74,5 +78,37 @@ class AppointmentController
         $appointment->load(['patient', 'doctor.user', 'doctor.department', 'invoice.items']);
 
         return ApiResponse::success(new AppointmentResource($appointment));
+    }
+
+    public function cancel(CancelAppointmentRequest $request, Appointment $appointment): JsonResponse
+    {
+        $this->authorize('cancel', $appointment);
+
+        /** @var User $actor */
+        $actor = $request->user();
+        /** @var string $reason */
+        $reason = $request->validated('reason');
+        /** @var string|null $side */
+        $side = $request->validated('cancelled_by_side');
+        /** @var string|null $overrideReason */
+        $overrideReason = $request->validated('override_reason');
+
+        $cancelled = $this->lifecycleService->cancel($appointment, $actor, $reason, $side, $overrideReason);
+
+        return ApiResponse::success(new AppointmentResource($cancelled));
+    }
+
+    public function reschedule(RescheduleAppointmentRequest $request, Appointment $appointment): JsonResponse
+    {
+        $this->authorize('reschedule', $appointment);
+
+        /** @var User $actor */
+        $actor = $request->user();
+        /** @var array{doctor_id?: int|null, appointment_date: string, start_time: string, reason: string, override_reason?: string|null} $validated */
+        $validated = $request->validated();
+
+        $rescheduled = $this->lifecycleService->reschedule($appointment, $actor, $validated);
+
+        return ApiResponse::created(new AppointmentResource($rescheduled));
     }
 }
