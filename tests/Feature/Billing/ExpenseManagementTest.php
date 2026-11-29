@@ -6,10 +6,10 @@ use App\Modules\Access\Models\Role;
 use App\Modules\Auth\Models\User;
 use App\Modules\Billing\Models\Expense;
 use App\Modules\Billing\Models\ExpenseCategory;
-use Illuminate\Support\Facades\DB;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);

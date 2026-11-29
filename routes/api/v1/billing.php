@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Modules\Billing\Http\Controllers\BillingDocumentController;
 use App\Modules\Billing\Http\Controllers\ExpenseController;
 use App\Modules\Billing\Http\Controllers\InvoiceController;
 use App\Modules\Billing\Http\Controllers\OnlinePaymentController;
@@ -111,6 +112,14 @@ Route::middleware('auth:sanctum')->group(function (): void {
             ->middleware('permission:expenses.view')
             ->name('v1.expenses.attachment');
     });
+
+    Route::get('/invoices/{invoice}/pdf', [BillingDocumentController::class, 'invoicePdf'])
+        ->middleware('permission:invoices.view')
+        ->name('v1.invoices.pdf');
+
+    Route::get('/payments/{payment}/pdf', [BillingDocumentController::class, 'receiptPdf'])
+        ->middleware('permission:invoices.view')
+        ->name('v1.payments.pdf');
 
 });
 
