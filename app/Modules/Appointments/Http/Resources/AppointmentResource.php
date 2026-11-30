@@ -19,7 +19,7 @@ class AppointmentResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $this->loadMissing(['patient', 'doctor.user', 'doctor.department']);
+        $this->loadMissing(['patient', 'doctor.user','doctor.department', 'invoice']);
 
         return [
             'id' => $this->id,
@@ -34,29 +34,38 @@ class AppointmentResource extends JsonResource
             'doctor_id' => $this->doctor_id,
             'doctor' => [
                 'id' => $this->doctor->id,
-                'name' => $this->doctor->user->name,
                 'license_number' => $this->doctor->license_number,
+                'name' => $this->doctor->user?->name,
                 'department' => $this->doctor->department?->name,
             ],
             'department_id' => $this->department_id,
             'invoice_id' => $this->invoice_id,
-            'invoice' => $this->whenLoaded('invoice', fn () => $this->invoice !== null ? (new InvoiceResource($this->invoice))->resolve($request) : null),
+            'payment_status' => $this->invoice !== null ? $this->invoice->status : 'unbilled',
+            'invoice' => $this->when(
+                $this->relationLoaded('invoice') && $this->invoice !== null && $this->invoice->relationLoaded('items'),
+                fn () => $this->invoice !== null ? (new InvoiceResource($this->invoice))->resolve($request) : null
+            ),
             'appointment_date' => $this->appointment_date->format('Y-m-d'),
             'start_time' => substr($this->start_time, 0, 5),
             'end_time' => substr($this->end_time, 0, 5),
             'type' => $this->type,
             'status' => $this->status,
+            'token' => $this->token_number,
+            'token_number' => $this->token_number,
             'consultation_fee_snapshot' => $this->consultation_fee_snapshot,
             'hold_expires_at' => $this->hold_expires_at?->toIso8601String(),
             'reason' => $this->reason,
             'notes' => $this->notes,
             'confirmed_at' => $this->confirmed_at?->toIso8601String(),
+            'checked_in_at' => $this->checked_in_at?->toIso8601String(),
             'cancelled_at' => $this->cancelled_at?->toIso8601String(),
+            'cancelled_by_side' => $this->cancelled_by_side,
             'cancellation_reason' => $this->cancellation_reason,
-            'created_at' => $this->created_at?->toIso8601String(),
-            'rescheduled_from_id' => $this->rescheduled_from_id, 'cancelled_by_side' => $this->cancelled_by_side, 'override_reason' => $this->override_reason, 'refund_amount' => $this->refund_amount,
-            'token_number' => $this->token_number, 'checked_in_at' => $this->checked_in_at?->toIso8601String(),
+            'override_reason' => $this->override_reason,
+            'refund_amount' => $this->refund_amount,
+            'rescheduled_from_id' => $this->rescheduled_from_id,
             'no_show_at' => $this->no_show_at?->toIso8601String(),
+            'created_at' => $this->created_at?->toIso8601String(),
         ];
     }
 }

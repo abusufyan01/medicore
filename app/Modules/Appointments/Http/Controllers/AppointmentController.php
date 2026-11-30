@@ -13,8 +13,9 @@ use App\Modules\Appointments\Services\AppointmentBookingService;
 use App\Modules\Appointments\Services\AppointmentCheckInService;
 use App\Modules\Appointments\Services\AppointmentLifecycleService;
 use App\Modules\Auth\Models\User;
+use App\Modules\Appointments\Http\Requests\ListAppointmentsRequest;
+use App\Modules\Appointments\Services\AppointmentQueryService;
 use App\Shared\Support\Http\ApiResponse;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -27,34 +28,17 @@ class AppointmentController
         private readonly AppointmentBookingService $bookingService,
         private readonly AppointmentLifecycleService $lifecycleService,
         private readonly AppointmentCheckInService $checkInService,
+        private readonly AppointmentQueryService $queryService,
     ) {}
 
-    public function index(Request $request): JsonResponse
+    public function index(ListAppointmentsRequest $request): JsonResponse
     {
         $this->authorize('viewAny', Appointment::class);
 
         /** @var User $actor */
         $actor = $request->user();
-        $perPage = min(max((int) $request->input('per_page', 15), 1), 100);
 
-        $query = Appointment::query()->with(['patient', 'doctor.user', 'doctor.department']);
-
-        if (! $actor->hasRole('admin') && ! $actor->hasRole('receptionist')) {
-            if ($actor->hasRole('doctor')) {
-                $query->whereHas('doctor', fn (Builder $d) => $d->where('user_id', $actor->id));
-            } elseif ($actor->hasRole('patient')) {
-                $query->whereHas('patient', fn (Builder $p) => $p->where('user_id', $actor->id));
-            } else {
-                $query->whereRaw('1 = 0');
-            }
-        }
-
-        $query->when($request->filled('status'), fn (Builder $q) => $q->where('status', (string) $request->input('status')))
-            ->when($request->filled('doctor_id'), fn (Builder $q) => $q->where('doctor_id', (int) $request->input('doctor_id')))
-            ->when($request->filled('patient_id'), fn (Builder $q) => $q->where('patient_id', (int) $request->input('patient_id')))
-            ->when($request->filled('date'), fn (Builder $q) => $q->whereDate('appointment_date', (string) $request->input('date')));
-
-        $paginator = $query->orderByDesc('appointment_date')->orderBy('start_time')->paginate($perPage);
+        $paginator = $this->queryService->paginateForUser($actor, $request->validated());
 
         return ApiResponse::paginated($paginator, AppointmentResource::class);
     }
@@ -77,7 +61,7 @@ class AppointmentController
     {
         $this->authorize('view', $appointment);
 
-        $appointment->load(['patient', 'doctor.user', 'doctor.department', 'invoice.items']);
+        $appointment->load(['patient', 'doctor.department', 'invoice.items']);
 
         return ApiResponse::success(new AppointmentResource($appointment));
     }
