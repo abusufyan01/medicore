@@ -8,8 +8,10 @@ use App\Modules\Auth\Models\User;
 use App\Modules\Doctors\Models\Department;
 use App\Modules\Doctors\Models\Doctor;
 use App\Modules\Doctors\Models\DoctorSchedule;
+use App\Modules\Doctors\Models\Specialization;
 use App\Modules\Patients\Models\Patient;
 use Database\Seeders\DatabaseSeeder;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 
@@ -24,9 +26,11 @@ function makeTestActor(string $role): User
 }
 
 it('cancels paid appointments with tiered billing refund, frees slot, and reschedules with payment transfer (BR-APT-10)', function () {
+    $this->withoutMiddleware(ValidateCsrfToken::class);
     $this->seed(DatabaseSeeder::class);
 
     $receptionist = makeTestActor('receptionist');
+    $doctorUser = makeTestActor('doctor');
     $patientUser = makeTestActor('patient');
     $otherPatientUser = makeTestActor('patient');
 
@@ -51,21 +55,9 @@ it('cancels paid appointments with tiered billing refund, frees slot, and resche
     ]);
 
     $doctor = Doctor::create([
-        'doctor_number' => 'D-2026-000201',
-        'department_id' => Department::firstOrFail()->id,
-        'name' => 'Dr. Tariq Mahmood',
-        'license_number' => 'PMC-88201',
-        'consultation_fee' => 2000.00,
-        'is_active' => true,
-    ]);
-
-    $doctorUser = makeTestActor('doctor');
-
-    $doctor = Doctor::create([
-        'doctor_number' => 'D-2026-000201',
         'user_id' => $doctorUser->id,
         'department_id' => Department::firstOrFail()->id,
-        'name' => 'Dr. Tariq Mahmood',
+        'specialization_id' => Specialization::firstOrFail()->id,
         'license_number' => 'PMC-88201',
         'consultation_fee' => 2000.00,
         'is_active' => true,

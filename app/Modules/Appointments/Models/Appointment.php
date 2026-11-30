@@ -24,26 +24,31 @@ use Illuminate\Support\Carbon;
  * @property int|null $invoice_id
  * @property int $booked_by
  * @property int|null $rescheduled_from_id
- * @property \Illuminate\Support\Carbon $appointment_date
+ * @property Carbon $appointment_date
  * @property string $start_time
  * @property string $end_time
  * @property string $type
  * @property string $status
  * @property bool|null $is_active
  * @property string $consultation_fee_snapshot
- * @property \Illuminate\Support\Carbon|null $hold_expires_at
+ * @property Carbon|null $hold_expires_at
  * @property string|null $reason
  * @property string|null $notes
- * @property \Illuminate\Support\Carbon|null $confirmed_at
+ * @property Carbon|null $confirmed_at
  * @property int|null $cancelled_by
  * @property string|null $cancelled_by_side
- * @property \Illuminate\Support\Carbon|null $cancelled_at
+ * @property Carbon|null $cancelled_at
  * @property string|null $cancellation_reason
  * @property string|null $override_reason
  * @property string $refund_amount
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property Carbon|null $deleted_at
+ * @property Carbon|null $confirmed_at
+ * @property Carbon|null $checked_in_at
+ * @property int|null $checked_in_by
+ * @property Carbon|null $cancelled_at
+ * @property Carbon|null $no_show_at
  */
 class Appointment extends Model
 {
@@ -64,6 +69,8 @@ class Appointment extends Model
     public const STATUS_NO_SHOW = 'no_show';
 
     public const STATUS_EXPIRED = 'expired';
+
+    public const STATUS_SCHEDULED = 'scheduled';
 
     /** @var list<string> */
     public const ACTIVE_STATUSES = [
@@ -98,6 +105,10 @@ class Appointment extends Model
         'cancelled_by_side',
         'override_reason',
         'refund_amount',
+        'token_number',
+        'checked_in_at',
+        'checked_in_by',
+        'no_show_at',
     ];
 
     protected function casts(): array
@@ -108,15 +119,19 @@ class Appointment extends Model
             'department_id' => 'integer',
             'invoice_id' => 'integer',
             'booked_by' => 'integer',
+            'rescheduled_from_id' => 'integer',
+            'cancelled_by' => 'integer',
+            'checked_in_by' => 'integer',
+            'token_number' => 'integer',
             'appointment_date' => 'date',
             'is_active' => 'boolean',
             'consultation_fee_snapshot' => 'decimal:2',
+            'refund_amount' => 'decimal:2',
             'hold_expires_at' => 'datetime',
             'confirmed_at' => 'datetime',
+            'checked_in_at' => 'datetime',
             'cancelled_at' => 'datetime',
-            'rescheduled_from_id' => 'integer',
-            'cancelled_by' => 'integer',
-            'refund_amount' => 'decimal:2',
+            'no_show_at' => 'datetime',
         ];
     }
 

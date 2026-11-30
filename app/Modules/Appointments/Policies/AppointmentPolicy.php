@@ -64,4 +64,24 @@ class AppointmentPolicy extends BasePolicy
     {
         return $this->cancel($user, $appointment);
     }
+
+    public function checkIn(User $user, Appointment $appointment): bool
+    {
+        return ($this->isAdmin($user) || $user->hasRole('receptionist'))
+            && $this->allows($user, 'appointments.manage');
+    }
+
+    public function markNoShow(User $user, Appointment $appointment): bool
+    {
+        if ($this->isAdmin($user) || $user->hasRole('receptionist')) {
+            return $this->allows($user, 'appointments.manage');
+        }
+
+        if ($user->hasRole('doctor')) {
+            return $this->allows($user, 'appointments.manage')
+                && $appointment->doctor->user_id === $user->id;
+        }
+
+        return false;
+    }
 }

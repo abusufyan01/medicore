@@ -13,6 +13,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
+use Illuminate\Session\TokenMismatchException;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -60,7 +61,18 @@ return Application::configure(basePath: dirname(__DIR__))
             return ApiResponse::error(ErrorCode::Unauthenticated);
         });
 
-        $exceptions->render(function (AuthorizationException|AccessDeniedHttpException $e) {
+        // $exceptions->render(function (AuthorizationException|AccessDeniedHttpException $e) {
+        //     return ApiResponse::error(ErrorCode::Forbidden);
+        // });
+
+        $exceptions->render(function (
+            AuthorizationException|AccessDeniedHttpException $e,
+            Request $request
+        ) {
+            if ($request->user() === null) {
+                return ApiResponse::error(ErrorCode::Unauthenticated);
+            }
+
             return ApiResponse::error(ErrorCode::Forbidden);
         });
 
@@ -75,16 +87,33 @@ return Application::configure(basePath: dirname(__DIR__))
             );
         });
 
-        $exceptions->render(function (ModelNotFoundException|NotFoundHttpException $e, Request $request) {
+        $exceptions->render(function (
+            ModelNotFoundException|NotFoundHttpException $e
+        ) {
+            return ApiResponse::error(ErrorCode::NotFound);
+        });
+
+        $exceptions->render(function (TokenMismatchException $e, Request $request) {
             return response()->json([
                 'error' => [
                     'code' => 'CSRF_MISMATCH',
-                    'message' => 'CSRF token mismatch. Refresh /sanctum/csrf-cookie and retry.',
+                    'message' => 'CSRF token mismatch.',
                     'fields' => (object) [],
                     'request_id' => $request->header('X-Request-Id'),
                 ],
             ], 419);
         });
+
+        // $exceptions->render(function (ModelNotFoundException|NotFoundHttpException $e, Request $request) {
+        //     return response()->json([
+        //         'error' => [
+        //             'code' => 'CSRF_MISMATCH',
+        //             'message' => 'CSRF token mismatch. Refresh /sanctum/csrf-cookie and retry.',
+        //             'fields' => (object) [],
+        //             'request_id' => $request->header('X-Request-Id'),
+        //         ],
+        //     ], 419);
+        // });
 
         $exceptions->render(function (ThrottleRequestsException $e) {
             return ApiResponse::error(ErrorCode::RateLimited);

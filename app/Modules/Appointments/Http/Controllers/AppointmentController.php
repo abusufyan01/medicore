@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace App\Modules\Appointments\Http\Controllers;
 
+use App\Modules\Appointments\Http\Requests\CancelAppointmentRequest;
+use App\Modules\Appointments\Http\Requests\RescheduleAppointmentRequest;
 use App\Modules\Appointments\Http\Requests\StoreAppointmentRequest;
 use App\Modules\Appointments\Http\Resources\AppointmentResource;
 use App\Modules\Appointments\Models\Appointment;
 use App\Modules\Appointments\Services\AppointmentBookingService;
-use App\Modules\Auth\Models\User;
-use App\Modules\Appointments\Http\Requests\CancelAppointmentRequest;
-use App\Modules\Appointments\Http\Requests\RescheduleAppointmentRequest;
+use App\Modules\Appointments\Services\AppointmentCheckInService;
 use App\Modules\Appointments\Services\AppointmentLifecycleService;
+use App\Modules\Auth\Models\User;
 use App\Shared\Support\Http\ApiResponse;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -25,6 +26,7 @@ class AppointmentController
     public function __construct(
         private readonly AppointmentBookingService $bookingService,
         private readonly AppointmentLifecycleService $lifecycleService,
+        private readonly AppointmentCheckInService $checkInService,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -110,5 +112,33 @@ class AppointmentController
         $rescheduled = $this->lifecycleService->reschedule($appointment, $actor, $validated);
 
         return ApiResponse::created(new AppointmentResource($rescheduled));
+    }
+
+    public function checkIn(Request $request, Appointment $appointment): JsonResponse
+    {
+        $this->authorize('checkIn', $appointment);
+
+        /** @var User $actor */
+        $actor = $request->user();
+
+        $checkedIn = $this->checkInService->checkIn($appointment, $actor);
+
+        return ApiResponse::success(new AppointmentResource($checkedIn));
+    }
+
+    public function noShow(Request $request, Appointment $appointment): JsonResponse
+    {
+        $this->authorize('markNoShow', $appointment);
+
+        $validated = $request->validate([
+            'notes' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        /** @var string|null $notes */
+        $notes = $validated['notes'] ?? null;
+
+        $marked = $this->checkInService->markNoShow($appointment, $notes);
+
+        return ApiResponse::success(new AppointmentResource($marked));
     }
 }

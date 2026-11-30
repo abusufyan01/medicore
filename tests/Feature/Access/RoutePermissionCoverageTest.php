@@ -7,6 +7,7 @@ use App\Modules\Auth\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Route;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route as RouteFacade;
 
 uses(RefreshDatabase::class);
@@ -79,23 +80,32 @@ it('enforces the role matrix across guest and all five system roles', function (
         '/api/v1/users' => ['admin'],
         '/api/v1/settings' => ['admin'],
         '/api/v1/audit-logs' => ['admin'],
-        '/api/v1/patients' => ['admin', 'receptionist', 'doctor', 'patient'],
+        '/api/v1/patients' => ['admin', 'receptionist', 'doctor', 'accountant', 'patient'],
     ];
 
     foreach ($matrix as $endpoint => $allowedRoles) {
+        // Reset authentication before testing the guest request.
+        Auth::forgetGuards();
+
         // Guest -> always 401
         $this->getJson($endpoint)
             ->assertUnauthorized()
             ->assertJsonPath('error.code', 'UNAUTHENTICATED');
 
         foreach ($roles as $roleName) {
-            $response = $this->actingAs($usersByRole[$roleName])->getJson($endpoint);
+            $response = $this->actingAs($usersByRole[$roleName])
+                ->getJson($endpoint);
 
             if (in_array($roleName, $allowedRoles, true)) {
                 $response->assertOk();
             } else {
-                $response->assertForbidden()
-                    ->assertJsonPath('error.code', 'FORBIDDEN');
+                expect($response->status())->toBe(
+                    403,
+                    "Unexpected access: role [{$roleName}] accessed endpoint [{$endpoint}]. "
+                    .'Response: '.json_encode($response->json())
+                );
+
+                $response->assertJsonPath('error.code', 'FORBIDDEN');
             }
         }
     }

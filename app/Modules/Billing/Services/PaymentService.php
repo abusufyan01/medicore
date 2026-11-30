@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Billing\Services;
 
+use App\Modules\Appointments\Models\Appointment;
 use App\Modules\Auth\Models\User;
 use App\Modules\Billing\Models\Invoice;
 use App\Modules\Billing\Models\Payment;
@@ -95,6 +96,23 @@ class PaymentService
                 ? Invoice::STATUS_PAID
                 : Invoice::STATUS_PARTIALLY_PAID;
             $lockedInvoice->save();
+
+            $newPaid = round($currentPaid + $amount, 2);
+            $lockedInvoice->paid_amount = number_format($newPaid, 2, '.', '');
+            $lockedInvoice->status = $newPaid >= $total
+                ? Invoice::STATUS_PAID
+                : Invoice::STATUS_PARTIALLY_PAID;
+            $lockedInvoice->save();
+
+            if ($lockedInvoice->status === Invoice::STATUS_PAID && $lockedInvoice->appointment_id !== null) {
+                Appointment::whereKey($lockedInvoice->appointment_id)
+                    ->where('status', Appointment::STATUS_PENDING_PAYMENT)
+                    ->update([
+                        'status' => Appointment::STATUS_CONFIRMED,
+                        'hold_expires_at' => null,
+                        'confirmed_at' => now(),
+                    ]);
+            }
 
             return [
                 'payment' => $payment,
