@@ -13,6 +13,8 @@ use App\Modules\Billing\Models\Service;
 use App\Modules\Billing\Policies\ExpensePolicy;
 use App\Modules\Billing\Policies\InvoicePolicy;
 use App\Modules\Billing\Policies\ServicePolicy;
+use App\Modules\Consultations\Models\Consultation;
+use App\Modules\Consultations\Policies\ConsultationPolicy;
 use App\Modules\Doctors\Models\Department;
 use App\Modules\Doctors\Models\Doctor;
 use App\Modules\Doctors\Models\Specialization;
@@ -100,6 +102,11 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(
             Appointment::class,
             AppointmentPolicy::class,
+        );
+
+        Gate::policy(
+            Consultation::class,
+            ConsultationPolicy::class,
         );
     }
 }

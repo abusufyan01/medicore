@@ -72,12 +72,15 @@ class Appointment extends Model
 
     public const STATUS_SCHEDULED = 'scheduled';
 
+    public const STATUS_IN_CONSULTATION = 'in_consultation';
+
     /** @var list<string> */
     public const ACTIVE_STATUSES = [
         self::STATUS_PENDING_PAYMENT,
         self::STATUS_CONFIRMED,
         self::STATUS_CHECKED_IN,
         self::STATUS_IN_PROGRESS,
+        self::STATUS_IN_CONSULTATION,
     ];
 
     protected $fillable = [
