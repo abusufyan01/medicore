@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Appointments\Http\Controllers;
 
 use App\Modules\Appointments\Http\Requests\CancelAppointmentRequest;
+use App\Modules\Appointments\Http\Requests\ListAppointmentsRequest;
 use App\Modules\Appointments\Http\Requests\RescheduleAppointmentRequest;
 use App\Modules\Appointments\Http\Requests\StoreAppointmentRequest;
 use App\Modules\Appointments\Http\Resources\AppointmentResource;
@@ -12,9 +13,8 @@ use App\Modules\Appointments\Models\Appointment;
 use App\Modules\Appointments\Services\AppointmentBookingService;
 use App\Modules\Appointments\Services\AppointmentCheckInService;
 use App\Modules\Appointments\Services\AppointmentLifecycleService;
-use App\Modules\Auth\Models\User;
-use App\Modules\Appointments\Http\Requests\ListAppointmentsRequest;
 use App\Modules\Appointments\Services\AppointmentQueryService;
+use App\Modules\Auth\Models\User;
 use App\Shared\Support\Http\ApiResponse;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;

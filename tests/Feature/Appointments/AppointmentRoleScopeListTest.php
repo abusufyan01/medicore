@@ -152,14 +152,14 @@ it('scopes GET /appointments by role (patient own, doctor own, receptionist & ad
 
     // 1. Patient 1 sees only own 2 appointments (even if passing doctor=doctorB or patient=patient2)
     $p1Res = $this->actingAs($patientUser1)
-    ->getJson('/api/v1/appointments?sort_by=appointment_date&sort_dir=asc')
-    ->assertOk();
+        ->getJson('/api/v1/appointments?sort_by=appointment_date&sort_dir=asc')
+        ->assertOk();
 
-expect($p1Res->json('meta.total'))->toBe(2)
-    ->and(collect($p1Res->json('data'))->pluck('id')->all())->toBe([$apt1->id, $apt3->id])
-    ->and($p1Res->json('data.0.payment_status'))->toBe('paid')
-    ->and($p1Res->json('data.0.token'))->toBe(1);
-    
+    expect($p1Res->json('meta.total'))->toBe(2)
+        ->and(collect($p1Res->json('data'))->pluck('id')->all())->toBe([$apt1->id, $apt3->id])
+        ->and($p1Res->json('data.0.payment_status'))->toBe('paid')
+        ->and($p1Res->json('data.0.token'))->toBe(1);
+
     $this->actingAs($patientUser1)
         ->getJson("/api/v1/appointments?patient={$patient2->id}")
         ->assertOk()

@@ -19,7 +19,7 @@ class AppointmentResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $this->loadMissing(['patient', 'doctor.user','doctor.department', 'invoice']);
+        $this->loadMissing(['patient', 'doctor.user', 'doctor.department', 'invoice']);
 
         return [
             'id' => $this->id,
