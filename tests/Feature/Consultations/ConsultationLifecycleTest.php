@@ -10,7 +10,6 @@ use App\Modules\Consultations\Events\ConsultationStarted;
 use App\Modules\Consultations\Models\Diagnosis;
 use App\Modules\Doctors\Models\Department;
 use App\Modules\Doctors\Models\Doctor;
-use App\Modules\Doctors\Models\DoctorSchedule;
 use App\Modules\Doctors\Models\Specialization;
 use App\Modules\Patients\Models\Patient;
 use Database\Seeders\DatabaseSeeder;

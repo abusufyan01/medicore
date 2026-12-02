@@ -130,4 +130,12 @@ class Consultation extends Model
     {
         return $this->hasMany(ConsultationAddendum::class)->orderBy('authored_at')->orderBy('id');
     }
+
+    /**
+     * @return HasMany<Prescription, $this>
+     */
+    public function prescriptions(): HasMany
+    {
+        return $this->hasMany(Prescription::class)->orderBy('id');
+    }
 }

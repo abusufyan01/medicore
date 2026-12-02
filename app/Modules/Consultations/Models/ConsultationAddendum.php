@@ -8,17 +8,17 @@ use App\Modules\Auth\Models\User;
 use App\Shared\Audit\Auditable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
  * @property int $consultation_id
  * @property int $authored_by
  * @property string $content
- * @property \Illuminate\Support\Carbon $authored_at
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property Carbon $authored_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  */
-
 class ConsultationAddendum extends Model
 {
     use Auditable;
