@@ -21,6 +21,7 @@ class SystemDefaultsSeeder extends Seeder
             ['name' => 'payment', 'prefix' => 'PAY', 'padding' => 6, 'include_year' => true],
             ['name' => 'expense', 'prefix' => 'EXP', 'padding' => 6, 'include_year' => true],
             ['name' => 'admission', 'prefix' => 'ADM', 'padding' => 6, 'include_year' => true],
+            ['name' => 'medical_record', 'prefix' => 'MR', 'padding' => 6, 'include_year' => true],
         ];
 
         foreach ($sequences as $seq) {
@@ -54,6 +55,7 @@ class SystemDefaultsSeeder extends Seeder
             ['key' => 'appointments.refund_partial_percent', 'value' => '50', 'type' => 'integer', 'group' => 'appointments', 'description' => 'Refund percentage between partial and full-refund thresholds'],
             ['key' => 'appointments.hospital_cancel_refund_percent', 'value' => '100', 'type' => 'integer', 'group' => 'appointments', 'description' => 'Refund percentage when cancelled by the hospital'],
             ['key' => 'appointments.no_show_grace_minutes', 'value' => '30', 'type' => 'integer', 'group' => 'appointments', 'description' => 'Minutes after appointment end time before unarrived appointments are automatically marked no_show'],
+            
         ];
 
         foreach ($settings as $item) {

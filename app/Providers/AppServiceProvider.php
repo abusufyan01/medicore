@@ -14,7 +14,9 @@ use App\Modules\Billing\Policies\ExpensePolicy;
 use App\Modules\Billing\Policies\InvoicePolicy;
 use App\Modules\Billing\Policies\ServicePolicy;
 use App\Modules\Consultations\Models\Consultation;
+use App\Modules\Consultations\Models\MedicalRecord;
 use App\Modules\Consultations\Policies\ConsultationPolicy;
+use App\Modules\Consultations\Policies\MedicalRecordPolicy;
 use App\Modules\Doctors\Models\Department;
 use App\Modules\Doctors\Models\Doctor;
 use App\Modules\Doctors\Models\Specialization;
@@ -107,6 +109,11 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(
             Consultation::class,
             ConsultationPolicy::class,
+        );
+
+        Gate::policy(
+            \App\Modules\Consultations\Models\MedicalRecord::class,
+            \App\Modules\Consultations\Policies\MedicalRecordPolicy::class,
         );
     }
 }

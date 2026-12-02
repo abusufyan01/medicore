@@ -61,5 +61,13 @@ class ConsultationSeeder extends Seeder
                 array_merge($med, ['is_active' => true])
             );
         }
+
+        $mrView = Permission::where('name', 'medical_records.view')->firstOrFail();
+        $mrCreate = Permission::where('name', 'medical_records.create')->firstOrFail();
+        $mrUpdate = Permission::where('name', 'medical_records.update')->firstOrFail();
+
+        $adminRole?->permissions()->syncWithoutDetaching([$mrView->id]);
+        $doctorRole?->permissions()->syncWithoutDetaching([$mrView->id, $mrCreate->id, $mrUpdate->id]);
+        $patientRole?->permissions()->syncWithoutDetaching([$mrView->id]);
     }
 }

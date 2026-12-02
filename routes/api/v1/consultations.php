@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Modules\Consultations\Http\Controllers\ConsultationController;
 use App\Modules\Consultations\Http\Controllers\DiagnosisController;
 use App\Modules\Consultations\Http\Controllers\MedicineController;
+use App\Modules\Consultations\Http\Controllers\MedicalRecordController;
 use App\Modules\Consultations\Http\Controllers\PrescriptionController;
 use Illuminate\Support\Facades\Route;
 
@@ -89,5 +90,33 @@ Route::middleware('auth:sanctum')->group(function (): void {
         Route::get('/{prescription}/pdf', [PrescriptionController::class, 'pdf'])
             ->middleware('permission:prescriptions.view')
             ->name('v1.prescriptions.pdf');
+    });
+
+    // medical-records
+
+    Route::prefix('medical-records')->group(function (): void {
+        Route::get('/', [MedicalRecordController::class, 'index'])
+            ->middleware('permission:medical_records.view')
+            ->name('v1.medical-records.index');
+
+        Route::post('/', [MedicalRecordController::class, 'store'])
+            ->middleware('permission:medical_records.create')
+            ->name('v1.medical-records.store');
+
+        Route::get('/{medicalRecord}', [MedicalRecordController::class, 'show'])
+            ->middleware('permission:medical_records.view')
+            ->name('v1.medical-records.show');
+
+        Route::patch('/{medicalRecord}', [MedicalRecordController::class, 'update'])
+            ->middleware('permission:medical_records.update')
+            ->name('v1.medical-records.update');
+
+        Route::post('/{medicalRecord}/attachments', [MedicalRecordController::class, 'storeAttachment'])
+            ->middleware('permission:medical_records.update')
+            ->name('v1.medical-records.attachments.store');
+
+        Route::get('/{medicalRecord}/attachments/{attachment}/download', [MedicalRecordController::class, 'downloadAttachment'])
+            ->middleware('permission:medical_records.view')
+            ->name('v1.medical-records.attachments.download');
     });
 });

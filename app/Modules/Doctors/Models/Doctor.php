@@ -27,6 +27,14 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
+ * @property int $id
+ * @property string $doctor_number
+ * @property int|null $user_id
+ * @property int $department_id
+ * @property string $name
+ * @property string $license_number
+ * @property string $consultation_fee
+ * @property bool $is_active
  */
 class Doctor extends Model
 {
