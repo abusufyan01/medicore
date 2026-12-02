@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Consultations\Policies;
 
 use App\Modules\Access\Policies\BasePolicy;
+use App\Modules\Access\Services\CareRelationshipService;
 use App\Modules\Auth\Models\User;
 use App\Modules\Consultations\Models\Consultation;
 use App\Modules\Consultations\Models\Prescription;
@@ -27,7 +28,8 @@ class PrescriptionPolicy extends BasePolicy
         }
 
         if ($user->hasRole('doctor')) {
-            return $prescription->doctor->user_id === $user->id;
+            return app(CareRelationshipService::class)
+                ->canDoctorAccessPatient($user, $prescription->patient_id);
         }
 
         if ($user->hasRole('patient')) {

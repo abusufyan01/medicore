@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Patients\Http\Controllers;
 
+use App\Modules\Access\Services\CareRelationshipService;
 use App\Modules\Auth\Models\User;
 use App\Modules\Patients\Http\Requests\InvitePatientPortalRequest;
 use App\Modules\Patients\Http\Requests\LinkPatientAccountRequest;
@@ -54,9 +55,22 @@ class PatientController
         return ApiResponse::created(new PatientResource($patient));
     }
 
-    public function show(Patient $patient): JsonResponse
+    public function show(Request $request, Patient $patient): JsonResponse
     {
         $this->authorize('view', $patient);
+
+        /** @var User $actor */
+        $actor = $request->user();
+        app(CareRelationshipService::class)->logClinicalView(
+            $actor,
+            'patient.viewed',
+            Patient::class,
+            $patient->id,
+            $patient->id,
+            $request
+        );
+
+        $patient->load(['user']);
 
         return ApiResponse::success(new PatientResource($patient));
     }

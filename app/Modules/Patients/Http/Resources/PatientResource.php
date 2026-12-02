@@ -18,6 +18,13 @@ class PatientResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $actor = $request->user();
+        $hideClinicalFields = $actor !== null
+            && ($actor->hasRole('receptionist') || $actor->hasRole('accountant'))
+            && ! $actor->hasRole('admin')
+            && ! $actor->hasRole('doctor')
+            && ! $actor->hasRole('nurse');
+
         return [
             'id' => $this->id,
             'patient_number' => $this->patient_number,
@@ -26,19 +33,18 @@ class PatientResource extends JsonResource
             'phone' => $this->phone,
             'email' => $this->email,
             'date_of_birth' => $this->date_of_birth->format('Y-m-d'),
-            'age' => $this->date_of_birth->age,
             'gender' => $this->gender,
-            'national_id' => $this->national_id,
-            'blood_group' => $this->blood_group,
             'address' => $this->address,
             'guardian_name' => $this->guardian_name,
             'guardian_phone' => $this->guardian_phone,
-            'emergency_contact_name' => $this->emergency_contact_name,
-            'emergency_contact_phone' => $this->emergency_contact_phone,
-            'allergies' => $this->allergies,
-            'chronic_conditions' => $this->chronic_conditions,
-            'notes' => $this->notes,
             'is_active' => $this->is_active,
+            'national_id' => $this->when(! $hideClinicalFields, $this->national_id),
+            'blood_group' => $this->when(! $hideClinicalFields, $this->blood_group),
+            'emergency_contact_name' => $this->when(! $hideClinicalFields, $this->emergency_contact_name),
+            'emergency_contact_phone' => $this->when(! $hideClinicalFields, $this->emergency_contact_phone),
+            'allergies' => $this->when(! $hideClinicalFields, $this->allergies),
+            'chronic_conditions' => $this->when(! $hideClinicalFields, $this->chronic_conditions),
+            'notes' => $this->when(! $hideClinicalFields, $this->notes),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];

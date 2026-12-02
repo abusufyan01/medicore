@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Consultations\Http\Controllers;
 
+use App\Modules\Access\Services\CareRelationshipService;
 use App\Modules\Appointments\Models\Appointment;
 use App\Modules\Auth\Models\User;
 use App\Modules\Consultations\Http\Requests\StoreMedicalRecordAttachmentRequest;
@@ -94,9 +95,20 @@ class MedicalRecordController
         return ApiResponse::created(new MedicalRecordResource($record));
     }
 
-    public function show(MedicalRecord $medicalRecord): JsonResponse
+    public function show(Request $request, MedicalRecord $medicalRecord): JsonResponse
     {
         $this->authorize('view', $medicalRecord);
+
+        /** @var User $actor */
+        $actor = $request->user();
+        app(CareRelationshipService::class)->logClinicalView(
+            $actor,
+            'medical_record.viewed',
+            MedicalRecord::class,
+            $medicalRecord->id,
+            $medicalRecord->patient_id,
+            $request
+        );
 
         return ApiResponse::success(new MedicalRecordResource($medicalRecord));
     }
@@ -126,7 +138,7 @@ class MedicalRecordController
         return ApiResponse::created(new MedicalRecordAttachmentResource($attachment));
     }
 
-    public function downloadAttachment(MedicalRecord $medicalRecord, MedicalRecordAttachment $attachment): StreamedResponse
+    public function downloadAttachment(Request $request, MedicalRecord $medicalRecord, MedicalRecordAttachment $attachment): StreamedResponse
     {
         $this->authorize('view', $medicalRecord);
 
@@ -136,6 +148,17 @@ class MedicalRecordController
                 'Attachment does not belong to this medical record.'
             );
         }
+
+        /** @var User $actor */
+        $actor = $request->user();
+        app(CareRelationshipService::class)->logClinicalView(
+            $actor,
+            'medical_record.attachment_downloaded',
+            MedicalRecordAttachment::class,
+            $attachment->id,
+            $medicalRecord->patient_id,
+            $request
+        );
 
         return $this->recordService->downloadAttachment($attachment);
     }

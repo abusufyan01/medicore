@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 use App\Modules\Consultations\Http\Controllers\ConsultationController;
 use App\Modules\Consultations\Http\Controllers\DiagnosisController;
-use App\Modules\Consultations\Http\Controllers\MedicineController;
 use App\Modules\Consultations\Http\Controllers\MedicalRecordController;
+use App\Modules\Consultations\Http\Controllers\MedicineController;
 use App\Modules\Consultations\Http\Controllers\PrescriptionController;
 use Illuminate\Support\Facades\Route;
 

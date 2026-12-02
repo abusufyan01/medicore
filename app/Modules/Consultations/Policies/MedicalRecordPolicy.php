@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Consultations\Policies;
 
 use App\Modules\Access\Policies\BasePolicy;
+use App\Modules\Access\Services\CareRelationshipService;
 use App\Modules\Appointments\Models\Appointment;
 use App\Modules\Auth\Models\User;
 use App\Modules\Consultations\Models\Consultation;
@@ -35,7 +36,8 @@ class MedicalRecordPolicy extends BasePolicy
         }
 
         if ($user->hasRole('doctor')) {
-            return $this->isDoctorAssignedToPatient($user, (int) $record->patient_id);
+            return app(CareRelationshipService::class)
+                ->canDoctorAccessPatient($user, $record->patient_id);
         }
 
         return false;

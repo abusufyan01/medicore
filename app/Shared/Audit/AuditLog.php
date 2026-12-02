@@ -31,6 +31,8 @@ class AuditLog extends Model
     protected $fillable = [
         'user_id',
         'event',
+        'is_break_glass',
+        'access_reason',
         'auditable_type',
         'auditable_id',
         'old_values',
@@ -44,9 +46,11 @@ class AuditLog extends Model
     protected function casts(): array
     {
         return [
+            // 'user_id' => 'integer',
+            'is_break_glass' => 'boolean',
+            'auditable_id' => 'integer',
             'old_values' => 'array',
             'new_values' => 'array',
-            'created_at' => 'datetime',
         ];
     }
 

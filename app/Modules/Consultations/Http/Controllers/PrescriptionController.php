@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Consultations\Http\Controllers;
 
+use App\Modules\Access\Services\CareRelationshipService;
 use App\Modules\Auth\Models\User;
 use App\Modules\Consultations\Http\Requests\CancelPrescriptionRequest;
 use App\Modules\Consultations\Http\Requests\StorePrescriptionRequest;
@@ -72,9 +73,20 @@ class PrescriptionController
         return ApiResponse::created(new PrescriptionResource($prescription));
     }
 
-    public function show(Prescription $prescription): JsonResponse
+    public function show(Request $request, Prescription $prescription): JsonResponse
     {
         $this->authorize('view', $prescription);
+
+        /** @var User $actor */
+        $actor = $request->user();
+        app(CareRelationshipService::class)->logClinicalView(
+            $actor,
+            'prescription.viewed',
+            Prescription::class,
+            $prescription->id,
+            $prescription->patient_id,
+            $request
+        );
 
         return ApiResponse::success(new PrescriptionResource($prescription));
     }

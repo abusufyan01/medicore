@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Consultations\Http\Controllers;
 
+use App\Modules\Access\Services\CareRelationshipService;
 use App\Modules\Appointments\Models\Appointment;
 use App\Modules\Auth\Models\User;
 use App\Modules\Consultations\Http\Requests\StartConsultationRequest;
@@ -72,9 +73,20 @@ class ConsultationController
         return ApiResponse::created(new ConsultationResource($consultation));
     }
 
-    public function show(Consultation $consultation): JsonResponse
+    public function show(Request $request, Consultation $consultation): JsonResponse
     {
         $this->authorize('view', $consultation);
+
+        /** @var User $actor */
+        $actor = $request->user();
+        app(CareRelationshipService::class)->logClinicalView(
+            $actor,
+            'consultation.viewed',
+            Consultation::class,
+            $consultation->id,
+            $consultation->patient_id,
+            $request
+        );
 
         return ApiResponse::success(new ConsultationResource($consultation));
     }

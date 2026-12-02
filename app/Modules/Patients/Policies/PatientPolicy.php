@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Patients\Policies;
 
 use App\Modules\Access\Policies\BasePolicy;
+use App\Modules\Access\Services\CareRelationshipService;
 use App\Modules\Auth\Models\User;
 use App\Modules\Patients\Models\Patient;
 
@@ -21,17 +22,17 @@ class PatientPolicy extends BasePolicy
             return false;
         }
 
-        if ($this->isAdmin($user) || $user->hasRole('receptionist')) {
+        if ($this->isAdmin($user) || $user->hasRole('receptionist') || $user->hasRole('accountant') || $user->hasRole('nurse')) {
             return true;
         }
 
-        if ($user->hasRole('doctor')) {
-            // Stub: will check assigned appointments/admissions in Phases 3 and 7.
-            return false;
+        if ($user->hasRole('patient')) {
+            return $patient->user_id === $user->id;
         }
 
-        if ($user->hasRole('patient')) {
-            return $this->owns($user, $patient);
+        if ($user->hasRole('doctor')) {
+            return app(CareRelationshipService::class)
+                ->canDoctorAccessPatient($user, $patient->id);
         }
 
         return false;

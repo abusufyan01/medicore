@@ -112,8 +112,8 @@ class AppServiceProvider extends ServiceProvider
         );
 
         Gate::policy(
-            \App\Modules\Consultations\Models\MedicalRecord::class,
-            \App\Modules\Consultations\Policies\MedicalRecordPolicy::class,
+            MedicalRecord::class,
+            MedicalRecordPolicy::class,
         );
     }
 }

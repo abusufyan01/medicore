@@ -8,10 +8,10 @@ use App\Modules\Auth\Models\User;
 use App\Modules\Consultations\Models\MedicalRecordAttachment;
 use App\Modules\Doctors\Models\Department;
 use App\Modules\Doctors\Models\Doctor;
+use App\Modules\Doctors\Models\Specialization;
 use App\Modules\Patients\Models\Patient;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use App\Modules\Doctors\Models\Specialization;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 

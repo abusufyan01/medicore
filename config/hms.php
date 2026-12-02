@@ -12,5 +12,5 @@ return [
         'sandbox_secret' => env('PAYMENT_SANDBOX_SECRET', 'medicore-sandbox-webhook-secret'),
         'currency' => env('PAYMENT_CURRENCY', 'PKR'),
     ],
-    
+
 ];
