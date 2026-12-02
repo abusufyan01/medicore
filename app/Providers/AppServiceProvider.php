@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Modules\Admissions\Models\Bed;
+use App\Modules\Admissions\Models\Ward;
+use App\Modules\Admissions\Policies\BedPolicy;
+use App\Modules\Admissions\Policies\WardPolicy;
 use App\Modules\Appointments\Models\Appointment;
 use App\Modules\Appointments\Policies\AppointmentPolicy;
 use App\Modules\Auth\Models\User;
@@ -114,6 +118,15 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(
             MedicalRecord::class,
             MedicalRecordPolicy::class,
+        );
+
+        Gate::policy(
+            Ward::class,
+            WardPolicy::class,
+        );
+        Gate::policy(
+            Bed::class,
+            BedPolicy::class,
         );
     }
 }

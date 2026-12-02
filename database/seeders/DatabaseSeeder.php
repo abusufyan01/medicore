@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
             BillingServiceSeeder::class,
             AppointmentPermissionSeeder::class,
             ConsultationSeeder::class,
+            WardSeeder::class,
         ]);
     }
 }
