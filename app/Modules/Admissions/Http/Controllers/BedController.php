@@ -12,11 +12,11 @@ use App\Modules\Admissions\Services\BedAvailabilityService;
 use App\Shared\Exceptions\DomainException;
 use App\Shared\Exceptions\ErrorCode;
 use App\Shared\Support\Http\ApiResponse;
-use Illuminate\Http\Response;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class BedController
 {

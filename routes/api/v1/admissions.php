@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Modules\Admissions\Http\Controllers\AdmissionController;
 use App\Modules\Admissions\Http\Controllers\BedController;
 use App\Modules\Admissions\Http\Controllers\WardController;
 use Illuminate\Support\Facades\Route;
@@ -53,5 +54,28 @@ Route::middleware('auth:sanctum')->group(function (): void {
         Route::delete('/{bed}', [BedController::class, 'destroy'])
             ->middleware('permission:beds.manage')
             ->name('v1.beds.destroy');
+    });
+
+    // Admissions
+    Route::prefix('admissions')->group(function (): void {
+        Route::get('/', [AdmissionController::class, 'index'])
+            ->middleware('permission:admissions.view')
+            ->name('v1.admissions.index');
+
+        Route::post('/', [AdmissionController::class, 'store'])
+            ->middleware('permission:admissions.create')
+            ->name('v1.admissions.store');
+
+        Route::get('/{admission}', [AdmissionController::class, 'show'])
+            ->middleware('permission:admissions.view')
+            ->name('v1.admissions.show');
+
+        Route::patch('/{admission}', [AdmissionController::class, 'update'])
+            ->middleware('permission:admissions.manage')
+            ->name('v1.admissions.update');
+
+        Route::post('/{admission}/transfer', [AdmissionController::class, 'transfer'])
+            ->middleware('permission:admissions.manage')
+            ->name('v1.admissions.transfer');
     });
 });

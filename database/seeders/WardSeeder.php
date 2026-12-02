@@ -73,5 +73,23 @@ class WardSeeder extends Seeder
                 );
             }
         }
+
+        $admView = Permission::firstOrCreate(['name' => 'admissions.view'], ['group' => 'admissions']);
+        $admCreate = Permission::firstOrCreate(['name' => 'admissions.create'], ['group' => 'admissions']);
+        $admManage = Permission::firstOrCreate(['name' => 'admissions.manage'], ['group' => 'admissions']);
+
+        $adminRole?->permissions()->syncWithoutDetaching([$admView->id, $admCreate->id, $admManage->id]);
+
+        $receptionistRole = Role::where('name', 'receptionist')->first();
+        $receptionistRole?->permissions()->syncWithoutDetaching([$admView->id, $admCreate->id]);
+
+        $doctorRole = Role::where('name', 'doctor')->first();
+        $doctorRole?->permissions()->syncWithoutDetaching([$admView->id, $admManage->id]);
+
+        $nurseRole = Role::where('name', 'nurse')->first();
+        $nurseRole?->permissions()->syncWithoutDetaching([$admView->id]);
+
+        $patientRole = Role::where('name', 'patient')->first();
+        $patientRole?->permissions()->syncWithoutDetaching([$admView->id]);
     }
 }

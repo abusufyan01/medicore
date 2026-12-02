@@ -28,7 +28,7 @@ class WardResource extends JsonResource
             'description' => $this->description,
             'is_active' => $this->is_active,
             'beds_count' => $this->whenCounted('beds'),
-           'available_beds_count' => $this->when($this->available_beds_count !== null, (int) $this->available_beds_count),
+            'available_beds_count' => $this->when($this->available_beds_count !== null, (int) $this->available_beds_count),
             'beds' => BedResource::collection($this->whenLoaded('beds')),
             'created_at' => $this->created_at?->toIso8601String(),
         ];
