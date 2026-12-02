@@ -68,4 +68,30 @@ class PatientPolicy extends BasePolicy
 
         return $this->isAdmin($user) || $user->hasRole('receptionist');
     }
+
+    /**
+     * Clinical timeline contains consultations, diagnoses, prescriptions, and medical records.
+     * Enforces AR-02 care relationship / AR-03 break-glass and blocks non-clinical staff (AR-06).
+     */
+    public function viewTimeline(User $user, Patient $patient): bool
+    {
+        if (! $this->allows($user, 'patients.view')) {
+            return false;
+        }
+
+        if ($this->isAdmin($user)) {
+            return true;
+        }
+
+        if ($user->hasRole('patient')) {
+            return $patient->user_id === $user->id;
+        }
+
+        if ($user->hasRole('doctor')) {
+            return app(CareRelationshipService::class)
+                ->canDoctorAccessPatient($user, $patient->id);
+        }
+
+        return false;
+    }
 }

@@ -6,6 +6,7 @@ use App\Modules\Consultations\Http\Controllers\ConsultationController;
 use App\Modules\Consultations\Http\Controllers\DiagnosisController;
 use App\Modules\Consultations\Http\Controllers\MedicalRecordController;
 use App\Modules\Consultations\Http\Controllers\MedicineController;
+use App\Modules\Consultations\Http\Controllers\PatientTimelineController;
 use App\Modules\Consultations\Http\Controllers\PrescriptionController;
 use Illuminate\Support\Facades\Route;
 
@@ -119,4 +120,8 @@ Route::middleware('auth:sanctum')->group(function (): void {
             ->middleware('permission:medical_records.view')
             ->name('v1.medical-records.attachments.download');
     });
+
+    Route::get('/patients/{patient}/timeline', [PatientTimelineController::class, 'index'])
+        ->middleware('permission:patients.view')
+        ->name('v1.patients.timeline');
 });
