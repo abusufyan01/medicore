@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             ConsultationSeeder::class,
             WardSeeder::class,
             NotificationSeeder::class,
+            ReportSeeder::class,
         ]);
     }
 }
