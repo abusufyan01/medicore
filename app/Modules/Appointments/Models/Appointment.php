@@ -49,6 +49,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $checked_in_by
  * @property Carbon|null $cancelled_at
  * @property Carbon|null $no_show_at
+ * @property \Illuminate\Support\Carbon|null $reminder_sent_at
  */
 class Appointment extends Model
 {
@@ -109,6 +110,7 @@ class Appointment extends Model
         'override_reason',
         'refund_amount',
         'token_number',
+        'reminder_sent_at',
         'checked_in_at',
         'checked_in_by',
         'no_show_at',
@@ -130,6 +132,7 @@ class Appointment extends Model
             'is_active' => 'boolean',
             'consultation_fee_snapshot' => 'decimal:2',
             'refund_amount' => 'decimal:2',
+            'reminder_sent_at' => 'datetime',
             'hold_expires_at' => 'datetime',
             'confirmed_at' => 'datetime',
             'checked_in_at' => 'datetime',

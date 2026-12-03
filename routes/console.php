@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Modules\Appointments\Jobs\ExpirePendingAppointments;
 use App\Modules\Appointments\Jobs\MarkNoShows;
+use App\Modules\Notifications\Jobs\SendAppointmentRemindersJob;
 use Illuminate\Support\Facades\Schedule;
 
 Schedule::job(new ExpirePendingAppointments)
@@ -12,4 +13,8 @@ Schedule::job(new ExpirePendingAppointments)
 
 Schedule::job(new MarkNoShows)
     ->everyFifteenMinutes()
+    ->withoutOverlapping();
+
+Schedule::job(new SendAppointmentRemindersJob)
+    ->hourly()
     ->withoutOverlapping();

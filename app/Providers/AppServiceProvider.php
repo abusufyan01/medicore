@@ -27,6 +27,8 @@ use App\Modules\Doctors\Models\Specialization;
 use App\Modules\Doctors\Policies\DepartmentPolicy;
 use App\Modules\Doctors\Policies\DoctorPolicy;
 use App\Modules\Doctors\Policies\SpecializationPolicy;
+use App\Modules\Notifications\Contracts\SmsSenderInterface;
+use App\Modules\Notifications\Drivers\NullSmsSender;
 use App\Modules\Notifications\Listeners\SendDomainEventNotificationListener;
 use App\Modules\Patients\Models\Patient;
 use App\Modules\Patients\Policies\PatientPolicy;
@@ -133,6 +135,11 @@ class AppServiceProvider extends ServiceProvider
 
         Event::subscribe(
             SendDomainEventNotificationListener::class
+        );
+
+        $this->app->bind(
+            SmsSenderInterface::class,
+            NullSmsSender::class,
         );
     }
 }
