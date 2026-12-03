@@ -8,8 +8,8 @@ use App\Modules\Admissions\Models\Ward;
 use App\Modules\Auth\Models\User;
 use App\Modules\Doctors\Models\Department;
 use App\Modules\Doctors\Models\Doctor;
-use App\Modules\Patients\Models\Patient;
 use App\Modules\Doctors\Models\Specialization;
+use App\Modules\Patients\Models\Patient;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 

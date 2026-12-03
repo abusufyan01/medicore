@@ -65,4 +65,12 @@ class AdmissionPolicy extends BasePolicy
 
         return $user->hasRole('doctor') && $admission->admittingDoctor->user_id === $user->id;
     }
+
+    /**
+     * Assigned admitting doctor or Admin discharges an admitted patient.
+     */
+    public function discharge(User $user, Admission $admission): bool
+    {
+        return $this->update($user, $admission);
+    }
 }

@@ -77,5 +77,9 @@ Route::middleware('auth:sanctum')->group(function (): void {
         Route::post('/{admission}/transfer', [AdmissionController::class, 'transfer'])
             ->middleware('permission:admissions.manage')
             ->name('v1.admissions.transfer');
+
+        Route::post('/{admission}/discharge', [AdmissionController::class, 'discharge'])
+            ->middleware('permission:admissions.manage')
+            ->name('v1.admissions.discharge');
     });
 });

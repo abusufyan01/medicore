@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Admissions\Models;
 
 use App\Modules\Auth\Models\User;
+use App\Modules\Billing\Models\Invoice;
 use App\Modules\Doctors\Models\Department;
 use App\Modules\Doctors\Models\Doctor;
 use App\Modules\Patients\Models\Patient;
@@ -12,6 +13,7 @@ use App\Shared\Audit\Auditable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -43,6 +45,28 @@ class Admission extends Model
 
     public const STATUS_CANCELLED = 'cancelled';
 
+    public const CONDITION_IMPROVED = 'improved';
+
+    public const CONDITION_RECOVERED = 'recovered';
+
+    public const CONDITION_STABLE = 'stable';
+
+    public const CONDITION_REFERRED = 'referred';
+
+    public const CONDITION_LAMA = 'lama';
+
+    public const CONDITION_DECEASED = 'deceased';
+
+    /** @var list<string> */
+    public const DISCHARGE_CONDITIONS = [
+        self::CONDITION_IMPROVED,
+        self::CONDITION_RECOVERED,
+        self::CONDITION_STABLE,
+        self::CONDITION_REFERRED,
+        self::CONDITION_LAMA,
+        self::CONDITION_DECEASED,
+    ];
+
     protected $fillable = [
         'admission_number',
         'patient_id',
@@ -56,6 +80,7 @@ class Admission extends Model
         'active_patient_key',
         'admitted_at',
         'discharged_at',
+        'discharge_diagnosis', 'discharge_condition', 'discharge_instructions', 'discharged_by', 'clearance_override_reason',
         'admission_reason',
         'diagnosis_on_admission',
         'discharge_summary',
@@ -73,6 +98,7 @@ class Admission extends Model
             'admitted_by' => 'integer',
             'active_bed_key' => 'integer',
             'active_patient_key' => 'integer',
+            'discharged_by' => 'integer',
             'admitted_at' => 'datetime',
             'discharged_at' => 'datetime',
         ];
@@ -97,6 +123,14 @@ class Admission extends Model
     public function admittingDoctor(): BelongsTo
     {
         return $this->belongsTo(Doctor::class, 'admitting_doctor_id');
+    }
+
+    /**
+     * @return HasOne<Invoice, $this>
+     */
+    public function invoice(): HasOne
+    {
+        return $this->hasOne(Invoice::class, 'admission_id')->latestOfMany();
     }
 
     /**

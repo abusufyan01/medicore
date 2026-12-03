@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Admissions\Http\Resources;
 
 use App\Modules\Admissions\Models\Admission;
+use App\Modules\Billing\Models\Invoice;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -53,11 +54,29 @@ class AdmissionResource extends JsonResource
             ],
             'admission_reason' => $this->admission_reason,
             'diagnosis_on_admission' => $this->diagnosis_on_admission,
-            'discharge_summary' => $this->discharge_summary,
             'notes' => $this->notes,
             'admitted_at' => $this->admitted_at->toIso8601String(),
             'discharged_at' => $this->discharged_at?->toIso8601String(),
             'transfers' => BedTransferResource::collection($this->transfers)->resolve($request),
+
+            'discharge_diagnosis' => $this->discharge_diagnosis,
+            'discharge_condition' => $this->discharge_condition,
+            'discharge_summary' => $this->discharge_summary,
+            'discharge_instructions' => $this->discharge_instructions,
+            'clearance_override_reason' => $this->clearance_override_reason,
+            'invoice' => $this->whenLoaded('invoice', function (): ?array {
+                /** @var Invoice|null $invoice */
+                $invoice = $this->invoice;
+
+                return $invoice ? [
+                    'id' => $invoice->id,
+                    'invoice_number' => $invoice->invoice_number,
+                    'status' => $invoice->status,
+                    'total' => $invoice->total,
+                    'paid_amount' => $invoice->paid_amount,
+                    'balance_due' => $invoice->balanceDue(),
+                ] : null;
+            }),
         ];
     }
 }

@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Modules\Admissions\Http\Controllers;
 
 use App\Modules\Access\Services\CareRelationshipService;
+use App\Modules\Admissions\Http\Requests\DischargeAdmissionRequest;
 use App\Modules\Admissions\Http\Requests\StoreAdmissionRequest;
 use App\Modules\Admissions\Http\Requests\TransferBedRequest;
 use App\Modules\Admissions\Http\Requests\UpdateAdmissionRequest;
 use App\Modules\Admissions\Http\Resources\AdmissionResource;
 use App\Modules\Admissions\Models\Admission;
 use App\Modules\Admissions\Services\AdmissionService;
+use App\Modules\Admissions\Services\DischargeService;
 use App\Modules\Auth\Models\User;
 use App\Shared\Support\Http\ApiResponse;
 use Illuminate\Database\Eloquent\Builder;
@@ -24,6 +26,7 @@ class AdmissionController
 
     public function __construct(
         private readonly AdmissionService $admissionService,
+        private readonly DischargeService $dischargeService,
         private readonly CareRelationshipService $careRelationshipService,
     ) {}
 
@@ -113,5 +116,19 @@ class AdmissionController
         $updated = $this->admissionService->transfer($admission, $actor, $toBedId, $reason);
 
         return ApiResponse::success(new AdmissionResource($updated));
+    }
+
+    public function discharge(DischargeAdmissionRequest $request, Admission $admission): JsonResponse
+    {
+        $this->authorize('discharge', $admission);
+
+        /** @var User $actor */
+        $actor = $request->user();
+        /** @var array{discharge_diagnosis: string, discharge_condition: string, discharge_summary: string, discharge_instructions?: string|null, discharged_at?: string|null, override_clearance?: bool, clearance_override_reason?: string|null} $validated */
+        $validated = $request->validated();
+
+        $discharged = $this->dischargeService->discharge($admission, $actor, $validated);
+
+        return ApiResponse::success(new AdmissionResource($discharged));
     }
 }
