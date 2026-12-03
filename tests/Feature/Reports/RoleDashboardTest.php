@@ -2,13 +2,14 @@
 
 declare(strict_types=1);
 
+use App\Modules\Access\Models\Permission;
 use App\Modules\Access\Models\Role;
 use App\Modules\Auth\Models\User;
 use App\Modules\Doctors\Models\Department;
 use App\Modules\Doctors\Models\Doctor;
+use App\Modules\Doctors\Models\Specialization;
 use App\Modules\Patients\Models\Patient;
 use Database\Seeders\DatabaseSeeder;
-use App\Modules\Doctors\Models\Specialization;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 
@@ -19,7 +20,7 @@ function makeDashActor(string $role): User
     $user = User::factory()->create();
     $roleModel = Role::firstOrCreate(['name' => $role], ['label' => ucfirst($role)]);
 
-    $dashPerm = \App\Modules\Access\Models\Permission::where('name', 'dashboard.view')->first();
+    $dashPerm = Permission::where('name', 'dashboard.view')->first();
     if ($dashPerm !== null) {
         $roleModel->permissions()->syncWithoutDetaching([$dashPerm->id]);
     }
@@ -40,7 +41,7 @@ it('returns strictly role-scoped dashboard widgets and executes bounded queries 
     $patientUser = makeDashActor('patient');
 
     $department = Department::firstOrFail();
-    $specialization = \App\Modules\Doctors\Models\Specialization::firstOrFail();
+    $specialization = Specialization::firstOrFail();
 
     Doctor::create([
         'doctor_number' => 'D-2026-009501',

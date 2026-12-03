@@ -10,7 +10,6 @@ use App\Modules\Appointments\Models\Appointment;
 use App\Modules\Auth\Models\User;
 use App\Modules\Billing\Models\Invoice;
 use App\Modules\Billing\Models\Payment;
-use App\Modules\Billing\Models\Refund;
 use App\Modules\Consultations\Models\Consultation;
 use App\Modules\Consultations\Models\Prescription;
 use App\Modules\Doctors\Models\Doctor;

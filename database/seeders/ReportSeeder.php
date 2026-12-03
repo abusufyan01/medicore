@@ -24,5 +24,14 @@ class ReportSeeder extends Seeder
             $role = Role::where('name', $reportRole)->first();
             $role?->permissions()->syncWithoutDetaching([$reportsView->id]);
         }
+
+        $opReport = Permission::firstOrCreate(['name' => 'reports.operational.view'], ['group' => 'reports']);
+        $clinReport = Permission::firstOrCreate(['name' => 'reports.clinical.view'], ['group' => 'reports']);
+        $finReport = Permission::firstOrCreate(['name' => 'reports.financial.view'], ['group' => 'reports']);
+
+        Role::where('name', 'admin')->first()?->permissions()->syncWithoutDetaching([$opReport->id, $clinReport->id, $finReport->id]);
+        Role::where('name', 'receptionist')->first()?->permissions()->syncWithoutDetaching([$opReport->id]);
+        Role::where('name', 'doctor')->first()?->permissions()->syncWithoutDetaching([$clinReport->id]);
+        Role::where('name', 'accountant')->first()?->permissions()->syncWithoutDetaching([$finReport->id]);
     }
 }
