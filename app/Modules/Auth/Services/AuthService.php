@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Auth\Services;
 
+use App\Modules\Auth\Events\AccountCreated;
 use App\Modules\Auth\Models\User;
 use App\Shared\Audit\AuditLogger;
 use App\Shared\Exceptions\DomainException;
@@ -87,6 +88,8 @@ class AuthService
             auditableId: $user->id,
             userId: $user->id,
         );
+
+        AccountCreated::dispatch($user);
 
         return $user->load('roles.permissions');
     }

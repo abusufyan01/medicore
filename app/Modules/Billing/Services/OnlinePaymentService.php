@@ -6,6 +6,7 @@ namespace App\Modules\Billing\Services;
 
 use App\Modules\Appointments\Models\Appointment;
 use App\Modules\Auth\Models\User;
+use App\Modules\Billing\Events\PaymentRecorded;
 use App\Modules\Billing\Gateways\PaymentGatewayManager;
 use App\Modules\Billing\Models\Invoice;
 use App\Modules\Billing\Models\OnlinePaymentIntent;
@@ -215,6 +216,8 @@ class OnlinePaymentService
             $intent->status = OnlinePaymentIntent::STATUS_SUCCEEDED;
             $intent->completed_at = now();
             $intent->save();
+
+            PaymentRecorded::dispatch($payment);
 
             return [
                 'status' => 'applied',

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Auth\Services;
 
+use App\Modules\Auth\Events\PasswordResetRequested;
 use App\Modules\Auth\Models\User;
 use App\Shared\Exceptions\DomainException;
 use App\Shared\Exceptions\ErrorCode;
@@ -16,7 +17,15 @@ class PasswordResetService
     public function sendResetLink(string $email): void
     {
         // Always returns neutrally regardless of whether the email exists.
-        Password::broker()->sendResetLink(['email' => $email]);
+        $user = User::where('email', trim($email))->first();
+
+        if ($user === null) {
+            return;
+        }
+
+        $token = Password::broker()->createToken($user);
+
+        PasswordResetRequested::dispatch($user, $token);
     }
 
     public function reset(string $email, string $token, string $newPassword): void

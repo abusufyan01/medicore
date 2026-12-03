@@ -6,6 +6,7 @@ namespace App\Modules\Billing\Services;
 
 use App\Modules\Appointments\Models\Appointment;
 use App\Modules\Auth\Models\User;
+use App\Modules\Billing\Events\PaymentRecorded;
 use App\Modules\Billing\Models\Invoice;
 use App\Modules\Billing\Models\Payment;
 use App\Shared\Exceptions\DomainException;
@@ -113,6 +114,7 @@ class PaymentService
                         'confirmed_at' => now(),
                     ]);
             }
+            PaymentRecorded::dispatch($payment);
 
             return [
                 'payment' => $payment,

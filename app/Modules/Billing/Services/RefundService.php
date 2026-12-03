@@ -6,6 +6,7 @@ namespace App\Modules\Billing\Services;
 
 use App\Modules\Auth\Models\User;
 use App\Modules\Billing\Events\RefundApprovalRequested;
+use App\Modules\Billing\Events\RefundProcessed;
 use App\Modules\Billing\Models\Invoice;
 use App\Modules\Billing\Models\Payment;
 use App\Modules\Settings\Services\SettingsService;
@@ -109,6 +110,8 @@ class RefundService
             } else {
                 $this->applyRefundToInvoice($lockedInvoice, $amount);
             }
+
+            RefundProcessed::dispatch($refund);
 
             return [
                 'refund' => $refund,

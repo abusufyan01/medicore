@@ -27,6 +27,7 @@ use App\Modules\Doctors\Models\Specialization;
 use App\Modules\Doctors\Policies\DepartmentPolicy;
 use App\Modules\Doctors\Policies\DoctorPolicy;
 use App\Modules\Doctors\Policies\SpecializationPolicy;
+use App\Modules\Notifications\Listeners\SendDomainEventNotificationListener;
 use App\Modules\Patients\Models\Patient;
 use App\Modules\Patients\Policies\PatientPolicy;
 use App\Shared\Exceptions\ErrorCode;
@@ -34,6 +35,7 @@ use App\Shared\Support\Http\ApiResponse;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -127,6 +129,10 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(
             Bed::class,
             BedPolicy::class,
+        );
+
+        Event::subscribe(
+            SendDomainEventNotificationListener::class
         );
     }
 }
