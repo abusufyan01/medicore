@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Modules\Reports\Queries;
 
 use App\Modules\Consultations\Models\Consultation;
-use App\Modules\Consultations\Models\ConsultationDiagnosis;
 use App\Modules\Consultations\Models\MedicalRecord;
 use App\Modules\Consultations\Models\Prescription;
 use Illuminate\Database\Eloquent\Builder;

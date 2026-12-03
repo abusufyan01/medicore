@@ -26,6 +26,7 @@ class ReportFilterRequest extends FormRequest
             'method' => ['sometimes', 'nullable', 'string', 'max:30'],
             'page' => ['sometimes', 'nullable', 'integer', 'min:1'],
             'per_page' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:100'],
+            'format' => ['sometimes', 'nullable', 'string', 'in:json,csv'],
         ];
     }
 }

@@ -6,6 +6,7 @@ use App\Modules\Access\Models\Role;
 use App\Modules\Appointments\Models\Appointment;
 use App\Modules\Auth\Models\User;
 use App\Modules\Billing\Models\Expense;
+use App\Modules\Billing\Models\ExpenseCategory;
 use App\Modules\Billing\Models\Invoice;
 use App\Modules\Billing\Models\Payment;
 use App\Modules\Consultations\Models\Consultation;
@@ -157,9 +158,7 @@ it('reconciles operational, clinical, and financial report totals while excludin
         'paid_amount' => '2000.00',
     ])->save();
 
-    
-
-    $expenseCategory = \App\Modules\Billing\Models\ExpenseCategory::firstOrCreate(
+    $expenseCategory = ExpenseCategory::firstOrCreate(
         ['code' => 'EXP-SUP'],
         ['name' => 'Medical Supplies', 'is_active' => true]
     );

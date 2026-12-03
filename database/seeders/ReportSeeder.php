@@ -28,10 +28,18 @@ class ReportSeeder extends Seeder
         $opReport = Permission::firstOrCreate(['name' => 'reports.operational.view'], ['group' => 'reports']);
         $clinReport = Permission::firstOrCreate(['name' => 'reports.clinical.view'], ['group' => 'reports']);
         $finReport = Permission::firstOrCreate(['name' => 'reports.financial.view'], ['group' => 'reports']);
+        $exportDownload = Permission::firstOrCreate(['name' => 'reports.export.download'], ['group' => 'reports']);
 
-        Role::where('name', 'admin')->first()?->permissions()->syncWithoutDetaching([$opReport->id, $clinReport->id, $finReport->id]);
-        Role::where('name', 'receptionist')->first()?->permissions()->syncWithoutDetaching([$opReport->id]);
-        Role::where('name', 'doctor')->first()?->permissions()->syncWithoutDetaching([$clinReport->id]);
-        Role::where('name', 'accountant')->first()?->permissions()->syncWithoutDetaching([$finReport->id]);
+        Role::where('name', 'admin')->first()?->permissions()->syncWithoutDetaching([
+            $opReport->id,
+            $clinReport->id,
+            $finReport->id,
+            $exportDownload->id,
+        ]);
+        Role::where('name', 'receptionist')->first()?->permissions()->syncWithoutDetaching([$opReport->id, $exportDownload->id]);
+        Role::where('name', 'doctor')->first()?->permissions()->syncWithoutDetaching([$clinReport->id, $exportDownload->id]);
+        Role::where('name', 'accountant')->first()?->permissions()->syncWithoutDetaching([$finReport->id, $exportDownload->id]);
+
+        
     }
 }

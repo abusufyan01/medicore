@@ -6,9 +6,8 @@ namespace App\Modules\Reports\Queries;
 
 use App\Modules\Admissions\Models\Admission;
 use App\Modules\Appointments\Models\Appointment;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 
 class OperationalReportQuery
 {
@@ -60,7 +59,6 @@ class OperationalReportQuery
         $completedCount = (int) ($aptTotals->completed ?? 0);
         $noShowCount = (int) ($aptTotals->no_show ?? 0);
 
-    
         $deptPaginator = DB::table('departments')
             ->when($departmentId !== null, fn ($q) => $q->where('id', $departmentId))
             ->orderBy('name')

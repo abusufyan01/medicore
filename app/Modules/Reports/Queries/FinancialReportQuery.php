@@ -8,8 +8,6 @@ use App\Modules\Billing\Models\Expense;
 use App\Modules\Billing\Models\Invoice;
 use App\Modules\Billing\Models\Payment;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 class FinancialReportQuery
 {

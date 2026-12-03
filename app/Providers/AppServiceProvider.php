@@ -34,6 +34,8 @@ use App\Modules\Notifications\Models\Notification;
 use App\Modules\Notifications\Policies\NotificationPolicy;
 use App\Modules\Patients\Models\Patient;
 use App\Modules\Patients\Policies\PatientPolicy;
+use App\Modules\Reports\Models\ReportExport;
+use App\Modules\Reports\Policies\ReportExportPolicy;
 use App\Shared\Exceptions\ErrorCode;
 use App\Shared\Support\Http\ApiResponse;
 use Illuminate\Auth\Notifications\ResetPassword;
@@ -147,6 +149,11 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(
             Notification::class,
             NotificationPolicy::class,
+        );
+
+        Gate::policy(
+            ReportExport::class,
+            ReportExportPolicy::class,
         );
     }
 }

@@ -13,4 +13,10 @@ return [
         'currency' => env('PAYMENT_CURRENCY', 'PKR'),
     ],
 
+    'report_export' => [
+            'prefix' => 'RPT',
+            'padding' => 6,
+            'yearly' => true,
+        ],
+
 ];
