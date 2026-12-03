@@ -49,7 +49,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $checked_in_by
  * @property Carbon|null $cancelled_at
  * @property Carbon|null $no_show_at
- * @property \Illuminate\Support\Carbon|null $reminder_sent_at
+ * @property Carbon|null $reminder_sent_at
  */
 class Appointment extends Model
 {

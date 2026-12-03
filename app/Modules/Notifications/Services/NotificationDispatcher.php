@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Notifications\Services;
 
+use App\Modules\Notifications\Contracts\SmsSenderInterface;
 use App\Modules\Notifications\Jobs\SendNotificationEmailJob;
 use App\Modules\Notifications\Models\Notification;
-use App\Modules\Notifications\Contracts\SmsSenderInterface;
 use Illuminate\Database\Eloquent\Model;
 
 class NotificationDispatcher

@@ -30,6 +30,8 @@ use App\Modules\Doctors\Policies\SpecializationPolicy;
 use App\Modules\Notifications\Contracts\SmsSenderInterface;
 use App\Modules\Notifications\Drivers\NullSmsSender;
 use App\Modules\Notifications\Listeners\SendDomainEventNotificationListener;
+use App\Modules\Notifications\Models\Notification;
+use App\Modules\Notifications\Policies\NotificationPolicy;
 use App\Modules\Patients\Models\Patient;
 use App\Modules\Patients\Policies\PatientPolicy;
 use App\Shared\Exceptions\ErrorCode;
@@ -140,6 +142,11 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             SmsSenderInterface::class,
             NullSmsSender::class,
+        );
+
+        Gate::policy(
+            Notification::class,
+            NotificationPolicy::class,
         );
     }
 }

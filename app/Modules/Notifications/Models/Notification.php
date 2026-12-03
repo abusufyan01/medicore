@@ -15,7 +15,8 @@ use Illuminate\Support\Carbon;
  * @property int|null $user_id
  * @property string $event_key
  * @property string $channel
- * @property string $recipient_email
+ * @property string|null $recipient_email
+ * @property string|null $recipient_phone
  * @property string $subject
  * @property string $body
  * @property string $status
@@ -23,7 +24,10 @@ use Illuminate\Support\Carbon;
  * @property int|null $notifiable_id
  * @property int $attempts
  * @property Carbon|null $sent_at
+ * @property Carbon|null $read_at
  * @property string|null $error_message
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  */
 class Notification extends Model
 {
@@ -46,6 +50,7 @@ class Notification extends Model
         'attempts',
         'sent_at',
         'error_message',
+        'read_at',
     ];
 
     protected function casts(): array
@@ -55,6 +60,7 @@ class Notification extends Model
             'notifiable_id' => 'integer',
             'attempts' => 'integer',
             'sent_at' => 'datetime',
+            'read_at' => 'datetime',
         ];
     }
 
@@ -72,5 +78,10 @@ class Notification extends Model
     public function notifiable(): MorphTo
     {
         return $this->morphTo();
+    }
+
+    public function isRead(): bool
+    {
+        return $this->read_at !== null;
     }
 }
