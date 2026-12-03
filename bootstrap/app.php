@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\CheckPermission;
+use App\Http\Middleware\SecurityHeadersMiddleware;
 use App\Shared\Exceptions\DomainException;
 use App\Shared\Exceptions\ErrorCode;
 use App\Shared\Support\Http\ApiResponse;
@@ -47,6 +48,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->validateCsrfTokens(except: [
             'api/v1/webhooks/*',
         ]);
+
+        $middleware->append(SecurityHeadersMiddleware::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

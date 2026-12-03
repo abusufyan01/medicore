@@ -79,6 +79,25 @@ class AppServiceProvider extends ServiceProvider
             return rtrim($frontendUrl, '/').'/reset-password?token='.$token.'&email='.urlencode($email);
         });
 
+        RateLimiter::for('api', function (Request $request) {
+            return Limit::perMinute(120)
+                ->by((string) ($request->user()?->id ?: $request->ip()));
+        });
+
+        RateLimiter::for('auth-login', function (Request $request) {
+            $email = strtolower(trim((string) $request->input('email', '')));
+
+            return Limit::perMinute(5)
+                ->by($email.'|'.$request->ip());
+        });
+
+        RateLimiter::for('auth-password-reset', function (Request $request) {
+            $email = strtolower(trim((string) $request->input('email', '')));
+
+            return Limit::perMinute(3)
+                ->by($email.'|'.$request->ip());
+        });
+
         Gate::policy(
             Patient::class,
             PatientPolicy::class,

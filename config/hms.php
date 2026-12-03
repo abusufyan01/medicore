@@ -14,9 +14,9 @@ return [
     ],
 
     'report_export' => [
-            'prefix' => 'RPT',
-            'padding' => 6,
-            'yearly' => true,
-        ],
+        'prefix' => 'RPT',
+        'padding' => 6,
+        'yearly' => true,
+    ],
 
 ];

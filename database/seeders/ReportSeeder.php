@@ -40,6 +40,5 @@ class ReportSeeder extends Seeder
         Role::where('name', 'doctor')->first()?->permissions()->syncWithoutDetaching([$clinReport->id, $exportDownload->id]);
         Role::where('name', 'accountant')->first()?->permissions()->syncWithoutDetaching([$finReport->id, $exportDownload->id]);
 
-        
     }
 }

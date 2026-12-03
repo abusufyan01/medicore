@@ -22,7 +22,7 @@ class SystemDefaultsSeeder extends Seeder
             ['name' => 'expense', 'prefix' => 'EXP', 'padding' => 6, 'include_year' => true],
             ['name' => 'admission', 'prefix' => 'ADM', 'padding' => 6, 'include_year' => true],
             ['name' => 'medical_record', 'prefix' => 'MR', 'padding' => 6, 'include_year' => true],
-            ['name' => 'report_export','prefix' => 'RPT','padding' => 6,'include_year' => true],
+            ['name' => 'report_export', 'prefix' => 'RPT', 'padding' => 6, 'include_year' => true],
         ];
 
         foreach ($sequences as $seq) {

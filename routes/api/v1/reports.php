@@ -25,11 +25,11 @@ Route::middleware('auth:sanctum')->group(function (): void {
             ->middleware('permission:reports.financial.view')
             ->name('v1.reports.financial');
 
-        Route::get('/exports/{reportExport}', [\App\Modules\Reports\Http\Controllers\ReportExportController::class, 'show'])
+        Route::get('/exports/{reportExport}', [ReportExportController::class, 'show'])
             ->middleware('permission:reports.export.download')
             ->name('v1.reports.exports.show');
 
-        Route::get('/exports/{reportExport}/download', [\App\Modules\Reports\Http\Controllers\ReportExportController::class, 'download'])
+        Route::get('/exports/{reportExport}/download', [ReportExportController::class, 'download'])
             ->middleware('permission:reports.export.download')
             ->name('v1.reports.exports.download');
     });
