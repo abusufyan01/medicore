@@ -18,3 +18,10 @@ Schedule::job(new MarkNoShows)
 Schedule::job(new SendAppointmentRemindersJob)
     ->hourly()
     ->withoutOverlapping();
+
+Schedule::command('backup:run')
+    ->dailyAt('02:00')
+    ->withoutOverlapping();
+
+Schedule::command('sanctum:prune-expired --hours=24')
+    ->dailyAt('03:00');
