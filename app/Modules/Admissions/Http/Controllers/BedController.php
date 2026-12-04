@@ -61,6 +61,8 @@ class BedController
         $this->authorize('create', Bed::class);
 
         $bed = Bed::create($request->validated());
+
+        $this->availabilityService::clearCache();
         $bed->load('ward');
 
         return ApiResponse::created(new BedResource($bed));
@@ -80,6 +82,8 @@ class BedController
         $this->authorize('update', $bed);
 
         $bed->update($request->validated());
+
+        $this->availabilityService::clearCache();
         $bed->load('ward');
 
         return ApiResponse::success(new BedResource($bed));
@@ -97,6 +101,8 @@ class BedController
         }
 
         $bed->delete();
+
+        $this->availabilityService::clearCache();
 
         return ApiResponse::noContent();
     }

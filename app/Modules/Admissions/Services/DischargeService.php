@@ -140,6 +140,8 @@ class DischargeService
 
         PatientDischarged::dispatch($result['admission'], $result['invoice']);
 
+        BedAvailabilityService::clearCache();
+
         return $result['admission'];
     }
 

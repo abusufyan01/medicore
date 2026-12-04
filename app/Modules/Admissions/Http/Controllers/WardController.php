@@ -9,6 +9,7 @@ use App\Modules\Admissions\Http\Requests\UpdateWardRequest;
 use App\Modules\Admissions\Http\Resources\WardResource;
 use App\Modules\Admissions\Models\Bed;
 use App\Modules\Admissions\Models\Ward;
+use App\Modules\Admissions\Services\BedAvailabilityService;
 use App\Shared\Exceptions\DomainException;
 use App\Shared\Exceptions\ErrorCode;
 use App\Shared\Support\Http\ApiResponse;
@@ -51,6 +52,8 @@ class WardController
 
         $ward = Ward::create($request->validated());
 
+        BedAvailabilityService::clearCache();
+
         return ApiResponse::created(new WardResource($ward));
     }
 
@@ -69,6 +72,8 @@ class WardController
 
         $ward->update($request->validated());
 
+        BedAvailabilityService::clearCache();
+
         return ApiResponse::success(new WardResource($ward));
     }
 
@@ -84,6 +89,8 @@ class WardController
         }
 
         $ward->delete();
+
+        BedAvailabilityService::clearCache();
 
         return ApiResponse::noContent();
     }

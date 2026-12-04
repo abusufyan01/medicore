@@ -111,6 +111,8 @@ class AdmissionService
 
         PatientAdmitted::dispatch($admission);
 
+        BedAvailabilityService::clearCache();
+
         return $admission;
     }
 
@@ -238,6 +240,8 @@ class AdmissionService
         });
 
         PatientTransferred::dispatch($result['admission'], $result['transfer']);
+
+        BedAvailabilityService::clearCache();
 
         return $result['admission'];
     }

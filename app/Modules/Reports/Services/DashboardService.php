@@ -16,12 +16,20 @@ use App\Modules\Doctors\Models\Doctor;
 use App\Modules\Notifications\Models\Notification;
 use App\Modules\Patients\Models\Patient;
 use App\Shared\Audit\AuditLog;
+use Illuminate\Support\Facades\Cache;
 
 class DashboardService
 {
     public function __construct(
         private readonly BedAvailabilityService $bedAvailabilityService,
     ) {}
+
+    public static function clearCacheForUser(User $actor): void
+    {
+        foreach (['admin', 'doctor', 'receptionist', 'accountant', 'nurse', 'patient', 'guest'] as $roleName) {
+            Cache::forget("dashboard:{$roleName}:user_{$actor->id}");
+        }
+    }
 
     /**
      * Build dashboard payload containing strictly the widgets belonging to the actor's role.
@@ -31,22 +39,25 @@ class DashboardService
     public function forUser(User $actor): array
     {
         $role = $this->resolvePrimaryRole($actor);
+        $cacheKey = "dashboard:{$role}:user_{$actor->id}";
 
-        $widgets = match ($role) {
-            'admin' => $this->adminWidgets(),
-            'doctor' => $this->doctorWidgets($actor),
-            'receptionist' => $this->receptionistWidgets(),
-            'accountant' => $this->accountantWidgets(),
-            'nurse' => $this->nurseWidgets(),
-            'patient' => $this->patientWidgets($actor),
-            default => [],
-        };
+        return Cache::remember($cacheKey, now()->addSeconds(30), function () use ($actor, $role): array {
+            $widgets = match ($role) {
+                'admin' => $this->adminWidgets(),
+                'doctor' => $this->doctorWidgets($actor),
+                'receptionist' => $this->receptionistWidgets(),
+                'accountant' => $this->accountantWidgets(),
+                'nurse' => $this->nurseWidgets(),
+                'patient' => $this->patientWidgets($actor),
+                default => [],
+            };
 
-        return [
-            'role' => $role,
-            'generated_at' => now()->toIso8601String(),
-            'widgets' => $widgets,
-        ];
+            return [
+                'role' => $role,
+                'generated_at' => now()->toIso8601String(),
+                'widgets' => $widgets,
+            ];
+        });
     }
 
     private function resolvePrimaryRole(User $actor): string

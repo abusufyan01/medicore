@@ -40,6 +40,7 @@ use App\Shared\Exceptions\ErrorCode;
 use App\Shared\Support\Http\ApiResponse;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
@@ -70,6 +71,8 @@ class AppServiceProvider extends ServiceProvider
                 ->by($userId.'|'.$request->ip())
                 ->response(fn () => ApiResponse::error(ErrorCode::RateLimited));
         });
+
+        Model::preventLazyLoading(! $this->app->isProduction());
 
         ResetPassword::createUrlUsing(function (object $notifiable, string $token): string {
             /** @var string $frontendUrl */
